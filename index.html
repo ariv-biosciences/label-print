@@ -19,7 +19,7 @@ button.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .two{display:flex;gap:8px}.two button{margin-top:8px;font-size:15px;padding:12px 6px}
 hr{border:none;border-top:1px solid #ddd;margin:8px 0}
 </style></head><body><div class="wrap">
-<h1>Ariv Label Print</h1><div class="sub">Generic · opened from Power Apps · works offline · stores nothing · v3.6</div>
+<h1>Ariv Label Print</h1><div class="sub">Generic · opened from Power Apps · works offline · stores nothing · v3.7</div>
 <div id="info" class="card">Waiting for data from Power Apps…</div>
 <div id="btns"></div>
 <div class="msg" id="m"></div>
@@ -2755,21 +2755,26 @@ function drawQR(doc,text,x,y,size){if(!text)return;const q=qrcode(0,'M');q.addDa
  for(let r=0;r<n;r++){let c=0;while(c<n){if(q.isDark(r,c)){let e=c;while(e+1<n&&q.isDark(r,e+1))e++;
    doc.rect(x+(c+2)*m,y+(r+2)*m,(e-c+1)*m+0.01,m+0.01,'F');c=e+1}else c++}}}
 const PT=2.835;
-function drawLines(doc,lines,x,y,bw,bh,align){const n=lines.length;if(!n)return;const slot=bh/n;let yy=y;
+// one font, one size, one spacing for every line; block centred vertically
+const LH=1.25;
+function fitFs(doc,lines,bw,bh){let fs=Math.min(14,bh*PT/(Math.max(lines.length,1)*LH));
+ lines.forEach((t,i)=>{doc.setFont('helvetica',i===0?'bold':'normal');const w=doc.getStringUnitWidth(t)/PT;if(w*fs>bw)fs=bw/w});
+ return Math.max(5,Math.floor(fs*2)/2)}
+function drawLines(doc,lines,x,y,bw,bh,align,fs){const n=lines.length;if(!n)return;
+ fs=fs||fitFs(doc,lines,bw,bh);doc.setFontSize(fs);const lh=fs/PT*LH;
+ let yy=y+Math.max(0,(bh-lh*n)/2)+fs/PT*0.9;
  lines.forEach((t,i)=>{doc.setFont('helvetica',i===0?'bold':'normal');
-  let fs=Math.min(i===0?16:12,slot*PT*0.8);
-  while(fs>6&&doc.getStringUnitWidth(t)*fs/PT>bw)fs-=0.5;
-  doc.setFontSize(fs);
-  const parts=doc.getStringUnitWidth(t)*fs/PT>bw?doc.splitTextToSize(t,bw):[t];const lh=fs/PT*1.15;
-  parts.forEach((p,k)=>{const ty=yy+lh*(k+0.85);doc.text(p,align==='center'?x+bw/2:x,ty,{align:align==='center'?'center':'left'})});
-  yy+=Math.max(slot,lh*parts.length)})}
-function labelPage(doc,L){const m=1,W=L.w,H=L.h;
- if(L.qr==='none'||!L.q){drawLines(doc,L.l,m,m,W-2*m,H-2*m,'left');return}
- if(L.qr==='top'){const s=Math.min(W-2*m,H*0.5);drawQR(doc,L.q,(W-s)/2,m,s);drawLines(doc,L.l,m,m+s,W-2*m,H-s-2*m,'center');return}
- const s=Math.min(H-2*m,W*0.55);drawQR(doc,L.q,m,(H-s)/2,s);drawLines(doc,L.l,s+m+0.5,m,W-s-2*m-0.5,H-2*m,'left')}
+  doc.text(t,align==='center'?x+bw/2:x,yy,{align:align==='center'?'center':'left',maxWidth:bw});yy+=lh})}
+function boxes(L){const m=1.5,W=L.w,H=L.h,g=1.5;
+ if(L.qr==='none'||!L.q)return{t:[m,m,W-2*m,H-2*m,'left']};
+ if(L.qr==='top'){const s=Math.min(W-2*m,H*0.5);return{q:[(W-s)/2,m,s],t:[m,m+s+g,W-2*m,H-s-2*m-g,'center']}}
+ const s=Math.min(H-2*m,W*0.5);return{q:[m,(H-s)/2,s],t:[m+s+g,m,W-s-2*m-g,H-2*m,'left']}}
+function labelPage(doc,L,fs){const b=boxes(L);if(b.q)drawQR(doc,L.q,...b.q);drawLines(doc,L.l,...b.t,fs)}
 function makePdf(dc){const {jsPDF}=window.jspdf;const ori=L=>L.w>=L.h?'landscape':'portrait';const f=dc.labels[0];
  const doc=new jsPDF({orientation:ori(f),unit:'mm',format:[f.w,f.h]});
- dc.labels.forEach((L,i)=>{if(i)doc.addPage([L.w,L.h],ori(L));labelPage(doc,L)});
+ // same size on every label of this lot, so B001 and B100 look identical
+ const fs=Math.min(...dc.labels.map(L=>{const t=boxes(L).t;return fitFs(doc,L.l,t[2],t[3])}));
+ dc.labels.forEach((L,i)=>{if(i)doc.addPage([L.w,L.h],ori(L));labelPage(doc,L,fs)});
  return new File([doc.output('blob')],dc.name+'.pdf',{type:'application/pdf'})}
 function makeXlsx(dc){const wb=XLSX.utils.book_new();const maxL=Math.max(...dc.labels.map(L=>L.l.length));
  const head=dc.cols&&dc.cols.length?dc.cols:['QR'].concat(Array.from({length:maxL},(_,i)=>'Line '+(i+1)));

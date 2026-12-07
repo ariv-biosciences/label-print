@@ -19,7 +19,7 @@ button.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .two{display:flex;gap:8px}.two button{margin-top:8px;font-size:15px;padding:12px 6px}
 hr{border:none;border-top:1px solid #ddd;margin:8px 0}
 </style></head><body><div class="wrap">
-<h1>Ariv Label Print</h1><div class="sub">Generic · opened from Power Apps · works offline · stores nothing · v3.8</div>
+<h1>Ariv Label Print</h1><div class="sub">Generic · opened from Power Apps · works offline · stores nothing · v3.9</div>
 <div id="info" class="card">Waiting for data from Power Apps…</div>
 <div id="btns"></div>
 <div class="msg" id="m"></div>
@@ -2757,7 +2757,7 @@ function drawQR(doc,text,x,y,size){if(!text)return;const q=qrcode(0,'M');q.addDa
    doc.rect(x+(c+2)*m,y+(r+2)*m,(e-c+1)*m+0.01,m+0.01,'F');c=e+1}else c++}}}
 const PT=2.835;
 // line styles: n=normal, b=bold, s=small, B=big bold. Default: first line bold, rest normal.
-const LH=1.25,K={n:1,b:1,s:0.75,B:2};
+const LH=1.25,K={n:1,b:1,s:0.6,B:2};
 function sty(L){return L.l.map((_,i)=>{const v=L.s&&L.s[i];return K[v]?v:(L.s?'n':(i===0?'b':'n'))})}
 function fitFs(doc,L,bw,bh){const st=sty(L);const tot=st.reduce((a,v)=>a+K[v]*LH,0)||1;let fs=Math.min(10,bh*PT/tot);
  L.l.forEach((t,i)=>{doc.setFont('helvetica',st[i]==='b'||st[i]==='B'?'bold':'normal');const w=doc.getStringUnitWidth(t)/PT*K[st[i]];if(w*fs>bw)fs=bw/w});

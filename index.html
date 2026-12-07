@@ -14,9 +14,12 @@ button{width:100%;font-size:18px;font-weight:700;padding:14px;border:none;border
 button.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .msg{font-size:14px;color:var(--muted);margin-top:10px;min-height:20px}
 .err{color:#a33;font-weight:600}
+.dn{font-weight:700;font-size:16px;margin-bottom:6px}.kv{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:4px}
+.kv td{padding:3px 0;border-bottom:1px solid #eee;vertical-align:top}.kv td:first-child{color:var(--muted);width:42%}
+.two{display:flex;gap:8px}.two button{margin-top:8px;font-size:15px;padding:12px 6px}
 hr{border:none;border-top:1px solid #ddd;margin:8px 0}
 </style></head><body><div class="wrap">
-<h1>Ariv Label Print</h1><div class="sub">Generic · opened from Power Apps · works offline · stores nothing · v3.5</div>
+<h1>Ariv Label Print</h1><div class="sub">Generic · opened from Power Apps · works offline · stores nothing · v3.6</div>
 <div id="info" class="card">Waiting for data from Power Apps…</div>
 <div id="btns"></div>
 <div class="msg" id="m"></div>
@@ -2740,6 +2743,7 @@ function readData(){const h=location.hash;if(!h.startsWith('#d='))return null;
 function nDoc(x,dw,dh,dq,i){if(!x||!Array.isArray(x.labels)||!x.labels.length)return null;
  const w=+x.w>0?+x.w:dw,h=+x.h>0?+x.h:dh,qr=P.includes(x.qr)?x.qr:dq;
  return {name:String(x.name||('Labels '+(i+1))).replace(/[\\/:*?"<>|#%&]+/g,'_').trim()||'Labels',cols:Array.isArray(x.cols)?x.cols.map(String):null,
+  lot:x.lot==null?'':String(x.lot),kg:x.kg==null?'':String(x.kg),qty:x.qty==null?'':String(x.qty),qtyFrom:x.qtyFrom==null?'':String(x.qtyFrom),
   labels:x.labels.map(L=>({q:L.q==null?'':String(L.q),l:(Array.isArray(L.l)?L.l:[]).map(v=>v==null?'':String(v)),
    w:+L.w>0?+L.w:w,h:+L.h>0?+L.h:h,qr:P.includes(L.qr)?L.qr:qr}))}}
 function norm(d){if(!d||d==='bad')return null;
@@ -2767,34 +2771,38 @@ function makePdf(dc){const {jsPDF}=window.jspdf;const ori=L=>L.w>=L.h?'landscape
  const doc=new jsPDF({orientation:ori(f),unit:'mm',format:[f.w,f.h]});
  dc.labels.forEach((L,i)=>{if(i)doc.addPage([L.w,L.h],ori(L));labelPage(doc,L)});
  return new File([doc.output('blob')],dc.name+'.pdf',{type:'application/pdf'})}
-function makeXlsx(){const wb=XLSX.utils.book_new();const used={};
- D.forEach(dc=>{const maxL=Math.max(...dc.labels.map(L=>L.l.length));
-  const head=dc.cols&&dc.cols.length?dc.cols:['QR'].concat(Array.from({length:maxL},(_,i)=>'Line '+(i+1)));
-  let sn=dc.name.slice(0,28)||'Sheet',k=sn,i=2;while(used[k])k=sn+'_'+i++;used[k]=1;
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([head].concat(dc.labels.map(L=>[L.q].concat(L.l)))),k)});
- const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
- return new File([buf],(D.length===1?D[0].name:D[0].name+'_all')+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
-let FILES=[];
-function dlLinks(files){return files.map(f=>'<br><a href="'+URL.createObjectURL(f)+'" download="'+esc(f.name)+'">⬇ '+esc(f.name)+'</a>').join('')}
-function download(files){files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},i*600))}
-async function share(files){
- if(!(navigator.canShare&&navigator.canShare({files}))){download(files);$('m').innerHTML='Share not available here — saved to Downloads'+dlLinks(files);return}
- try{await navigator.share({files,title:files.map(f=>f.name).join(', ')});$('m').innerHTML='Sent to app: '+files.map(f=>esc(f.name)).join(', ')+dlLinks(files)}
- catch(e){$('m').innerHTML=(e.name==='AbortError'?'Share closed':'Share failed: '+esc(e.message))+dlLinks(files)}}
-function safe(fn){try{return fn()}catch(e){$('m').innerHTML='<span class="err">Error: '+esc(e.message)+'</span>';return null}}
-function btn(txt,cls,fn){const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;$('btns').appendChild(b)}
-function show(){const raw=readData();$('m').textContent='';$('btns').innerHTML='';FILES=[];
+function makeXlsx(dc){const wb=XLSX.utils.book_new();const maxL=Math.max(...dc.labels.map(L=>L.l.length));
+ const head=dc.cols&&dc.cols.length?dc.cols:['QR'].concat(Array.from({length:maxL},(_,i)=>'Line '+(i+1)));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([head].concat(dc.labels.map(L=>[L.q].concat(L.l)))),(dc.name.slice(0,28)||'Labels'));
+ return new File([XLSX.write(wb,{bookType:'xlsx',type:'array'})],dc.name+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();msg('Downloaded: '+f.name)}
+function msg(t){$('m').textContent=t}
+async function share(f){
+ if(!(navigator.canShare&&navigator.canShare({files:[f]}))){msg('Send not available on this device — use Download PDF');return}
+ try{await navigator.share({files:[f],title:f.name});msg('Sent to printer app: '+f.name)}
+ catch(e){msg(e.name==='AbortError'?'Send cancelled':'Send failed: '+e.message)}}
+function safe(fn){try{return fn()}catch(e){msg('Error: '+e.message);return null}}
+function row(k,v){return v===''||v==null?'':`<tr><td>${k}</td><td><b>${esc(v)}</b></td></tr>`}
+function card(dc,i){const f=dc.labels[0],z=dc.labels[dc.labels.length-1];
+ const sizes=[...new Set(dc.labels.map(L=>L.w+' × '+L.h+' mm'))].join(', ');
+ const el=document.createElement('div');el.className='card';
+ el.innerHTML=`<div class="dn">${esc(dc.name)}</div><table class="kv">
+  ${row('LOT ID',dc.lot)}${row('No. of labels',dc.labels.length+(dc.labels.length===1?' label':' labels'))}
+  ${row('Label nos.',dc.labels.length>1?f.q+'  →  '+z.q:f.q)}
+  ${row('Label size',sizes+' · QR '+f.qr)}
+  ${row('Default qty / bag',dc.qty?dc.qty+' kg':'')}${row('Qty from',dc.qtyFrom)}${row('Total kg',dc.kg?dc.kg+' kg':'')}
+ </table>`;
+ const b1=document.createElement('button');b1.textContent='⬇ Download PDF to phone';b1.onclick=()=>{const x=safe(()=>makePdf(dc));if(x)download(x)};
+ const r=document.createElement('div');r.className='two';
+ const b2=document.createElement('button');b2.className='sec';b2.textContent='📊 Export Excel';b2.onclick=()=>{const x=safe(()=>makeXlsx(dc));if(x)download(x)};
+ const b3=document.createElement('button');b3.className='sec';b3.textContent='📤 Send PDF to printer';b3.onclick=()=>{const x=safe(()=>makePdf(dc));if(x)share(x)};
+ r.append(b2,b3);el.append(b1,r);return el}
+function show(){const raw=readData();msg('');$('btns').innerHTML='';$('info').innerHTML='';$('info').hidden=false;
  if(!raw){$('info').innerHTML='No data. Open this page from <b>Power Apps → Print</b>.';return}
  D=norm(raw);
  if(!D){$('info').innerHTML='<span class="err">Data in link is not readable. Go back to Power Apps and tap Print again.</span>';return}
- $('info').innerHTML=D.map(dc=>{const f=dc.labels[0];return `<b>${esc(dc.name)}</b> · ${dc.labels.length} label(s) · ${f.w} × ${f.h} mm<br><small>First: ${esc(f.q)}${f.l.length?' · '+f.l.map(esc).join(' · '):''}</small>`}).join('<hr>');
- FILES=safe(()=>D.map(makePdf))||[];if(!FILES.length)return;
- // 1) auto-download only if app sends auto:true (off by default: Intune may block local saves)
- if(raw.auto===true){download(FILES);$('m').innerHTML='Downloaded:'+dlLinks(FILES)}else{$('m').innerHTML='Ready — tap Send, or save:'+dlLinks(FILES)}
- // 2) one tap → send to printer app (WePrint) via share sheet
- btn('📤 Send '+(FILES.length>1?'all '+FILES.length+' PDFs':'PDF')+' to printer app','',()=>share(FILES));
- if(FILES.length>1)FILES.forEach(f=>btn('📤 '+f.name,'sec',()=>share([f])));
- btn('📊 Excel','sec',()=>{const x=safe(makeXlsx);if(x)share([x])})}
+ $('info').hidden=true;D.forEach((dc,i)=>$('btns').appendChild(card(dc,i)));
+ if(raw.auto===true){const x=safe(()=>makePdf(D[0]));if(x)download(x)}}
 window.addEventListener('hashchange',show);show();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

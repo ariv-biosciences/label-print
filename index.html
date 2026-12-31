@@ -2804,7 +2804,7 @@ const PT=2.835,PX=600/25.4,FONT='"Segoe UI",system-ui,Arial,sans-serif';
 // line styles: n=normal, b=bold, s=small, B=big bold. Default: first line bold, rest normal.
 const LH=1.25,K={n:1,b:1,s:0.6,B:2};
 function sty(L){return L.l.map((_,i)=>{const v=L.s&&L.s[i];return K[v]?v:(L.s?'n':(i===0?'b':'n'))})}
-function setFont(c,v,pt){c.font=(v==='b'||v==='B'?'700 ':'600 ')+(pt/PT*PX)+'px '+FONT}
+function setFont(c,v,pt){c.font=(v==='b'||v==='B'?'600 ':'300 ')+(pt/PT*PX)+'px '+FONT}
 function width(c,t,v,pt){setFont(c,v,pt);return c.measureText(t).width/PX}
 // one value broken to the width: at " - " first, then between words
 function wrapOne(c,t,k,f,bw){const fits=x=>width(c,x,k,f)<=bw,out=[];if(fits(t))return[t];
@@ -2814,7 +2814,7 @@ function wrapOne(c,t,k,f,bw){const fits=x=>width(c,x,k,f)<=bw,out=[];if(fits(t))
  return out}
 // each value from the app gets its own size: only the one that needs the room gets smaller, the code last
 function lay(c,L,bw,bh){const st=sty(L),tot=st.reduce((p,v)=>p+K[v]*LH,0)||1;
- const base=Math.min(9*(L.k||1),Math.floor(bh*PT/tot*4)/4),size=st.map(v=>base*K[v]);
+ const base=Math.min(9*(L.k||1),Math.floor(bh*PT/tot*4)/4),size=st.map(v=>v==='B'?base*K[v]:Math.min(7*(L.k||1),base*K[v]));
  const rows=i=>i===L.qi?[L.l[i]]:wrapOne(c,L.l[i],st[i],size[i],bw),tall=i=>rows(i).length*size[i]/PT*LH;
  while(L.l.reduce((p,_,i)=>p+tall(i),0)>bh+0.01){
   let can=size.map((_,i)=>i).filter(i=>size[i]>4&&st[i]!=='B');if(!can.length)can=size.map((_,i)=>i).filter(i=>size[i]>4);
@@ -2831,14 +2831,14 @@ function boxes(L){const m=1.5,W=L.w,H=L.h,g=1.5,fh=L.ft?3+2.6*(L.ft.split('\n').
 function textCanvas(L,fs){const cv=document.createElement('canvas');cv.width=Math.round(L.w*PX);cv.height=Math.round(L.h*PX);
  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#000';
  const b=boxes(L);
- if(b.f){const fl=L.ft.split('\n');let f=6.5;while(f>3&&fl.some(t=>width(c,t,'b',f)>b.f[2]+2))f-=0.25;setFont(c,'b',f);c.textAlign='center';fl.forEach((t,i)=>c.fillText(t,(b.f[0]+b.f[2]/2)*PX,(b.f[1]+2.6*i)*PX))}
+ if(b.f){const fl=L.ft.split('\n');let f=4.5;while(f>3&&fl.some(t=>width(c,t,'n',f)>b.f[2]+2))f-=0.25;setFont(c,'n',f);c.textAlign='center';fl.forEach((t,i)=>c.fillText(t,(b.f[0]+b.f[2]/2)*PX,(b.f[1]+2.1*i)*PX))}
  const [x,y,bw,bh,align]=b.t,lines=lay(c,L,bw,bh),tot=lines.reduce((p,v)=>p+v.f/PT*LH,0);let yy=y+Math.max(0,(bh-tot)/2);
  c.textAlign=align==='center'?'center':'left';
- lines.forEach(v=>{if(v.mark){const pad=0.7,hh=v.f/PT*LH;let f=v.f,pw=v.pre?width(c,v.pre,v.k,f):0,qw=width(c,v.mq,'b',f);
+ lines.forEach(v=>{if(v.mark){const pad=0,hh=v.f/PT*LH;let f=v.f,pw=v.pre?width(c,v.pre,v.k,f):0,qw=width(c,v.mq,'b',f);
   const all=pw+qw+2*pad;if(all>bw){const r=(bw-2*pad)/(pw+qw);f*=r;pw*=r;qw*=r}
   const x0=align==='center'?x+bw/2-(pw+qw+2*pad)/2:x,base=(yy+f/PT*0.95)*PX;c.textAlign='left';
   if(v.pre){setFont(c,v.k,f);c.fillText(v.pre,x0*PX,base)}
-  c.fillRect((x0+pw)*PX,yy*PX,(qw+2*pad)*PX,hh*PX);setFont(c,'b',f);c.fillStyle='#fff';c.fillText(v.mq,(x0+pw+pad)*PX,base);
+  setFont(c,'b',f);c.fillText(v.mq,(x0+pw+pad)*PX,base);
   c.fillStyle='#000';c.textAlign=align==='center'?'center':'left';yy+=hh;return}
   let f=v.f;const w=width(c,v.t,v.k,f);if(w>bw)f*=bw/w;setFont(c,v.k,f);c.fillText(v.t,(align==='center'?x+bw/2:x)*PX,(yy+f/PT*0.95)*PX,bw*PX);yy+=v.f/PT*LH});
  return cv}

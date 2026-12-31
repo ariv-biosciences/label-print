@@ -1,25 +1,36 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ariv Label Print</title>
+<title>Label Printer v4.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f6b3a">
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--acc:#2f6b3a;--muted:#666}
-*{box-sizing:border-box}body{margin:0;background:#f4f4f2;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#1d1d1d}
+*{box-sizing:border-box}body{margin:0;background:#f4f4f2;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#1d1d1d}
 .wrap{max-width:520px;margin:0 auto;padding:14px}
 h1{font-size:20px;margin:4px 0}.sub{color:var(--muted);font-size:13px}
 .card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin:10px 0;font-size:15px;line-height:1.5;word-break:break-word}
-button{width:100%;font-size:18px;font-weight:700;padding:14px;border:none;border-radius:12px;background:var(--acc);color:#fff;margin-top:10px}
+button{font-family:inherit;width:100%;font-size:18px;font-weight:700;padding:14px;border:none;border-radius:12px;background:var(--acc);color:#fff;margin-top:10px}
 button.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .msg{font-size:14px;color:var(--muted);margin-top:10px;min-height:20px}
 .err{color:#a33;font-weight:600}
 .dn{font-weight:700;font-size:16px;margin-bottom:6px}.kv{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:4px}
 .kv td{padding:3px 0;border-bottom:1px solid #eee;vertical-align:top}.kv td:first-child{color:var(--muted);width:42%}
 .two{display:flex;gap:8px}.two button{margin-top:8px;font-size:15px;padding:12px 6px}
+.sample{margin:6px 0 4px}.sample canvas{display:block;margin:0 auto;width:50mm;height:auto;background:#fff;outline:1px solid #bbb}
+.cap{font-size:13px;color:var(--muted);margin:6px 0 10px;text-align:center}
+@media (max-width:600px){.sample canvas{width:100%!important}}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}.head .dn{margin:0}
+.head button{width:auto;margin:0;padding:2px 10px;font-size:20px;background:#fff;color:var(--acc);border:1px solid var(--acc);border-radius:8px}
+.opt{font-size:14px;margin:8px 0;border-top:1px solid #eee;padding-top:8px}
+.opt .r{display:flex;align-items:center;gap:8px;padding:2px 0}.opt .r label{flex:1}
+.opt button{width:auto;margin:0;padding:2px 10px;font-size:14px;background:#fff;color:var(--acc);border:1px solid var(--acc);border-radius:8px}
+.opt button:disabled{opacity:.3}
+.opt input[type=number]{width:64px}.opt input,.opt select{font:inherit}
+.tag{color:var(--muted);font-size:12px}
 hr{border:none;border-top:1px solid #ddd;margin:8px 0}
 </style></head><body><div class="wrap">
-<h1>Ariv Label Print</h1><div class="sub">Generic · opened from Power Apps · works offline · stores nothing · v3.9</div>
+<h1>Label Printer v4.0</h1>
 <div id="info" class="card">Waiting for data from Power Apps…</div>
 <div id="btns"></div>
 <div class="msg" id="m"></div>
@@ -2742,75 +2753,129 @@ function readData(){const h=location.hash;if(!h.startsWith('#d='))return null;
  try{return JSON.parse(decodeURIComponent(h.slice(3)))}catch(e){try{return JSON.parse(h.slice(3))}catch(e2){return 'bad'}}}
 function nDoc(x,dw,dh,dq,i){if(!x||!Array.isArray(x.labels)||!x.labels.length)return null;
  const w=+x.w>0?+x.w:dw,h=+x.h>0?+x.h:dh,qr=P.includes(x.qr)?x.qr:dq;
- return {name:String(x.name||('Labels '+(i+1))).replace(/[\\/:*?"<>|#%&]+/g,'_').trim()||'Labels',cols:Array.isArray(x.cols)?x.cols.map(String):null,
+ return {view:x.view==='rnd'?'rnd':'src',name:String(x.name||('Labels '+(i+1))).replace(/[\\/:*?"<>|#%&]+/g,'_').trim()||'Labels',cols:Array.isArray(x.cols)?x.cols.map(String):null,
   lot:x.lot==null?'':String(x.lot),kg:x.kg==null?'':String(x.kg),qty:x.qty==null?'':String(x.qty),qtyFrom:x.qtyFrom==null?'':String(x.qtyFrom),
   labels:x.labels.map(L=>({q:L.q==null?'':String(L.q),l:(Array.isArray(L.l)?L.l:[]).map(v=>v==null?'':String(v)),
    s:Array.isArray(L.s)?L.s.map(String):(Array.isArray(x.s)?x.s.map(String):null),ft:L.ft!=null?String(L.ft):(x.ft!=null?String(x.ft):''),
    w:+L.w>0?+L.w:w,h:+L.h>0?+L.h:h,qr:P.includes(L.qr)?L.qr:qr}))}}
 function norm(d){if(!d||d==='bad')return null;
  const w=+d.w>0?+d.w:50.8,h=+d.h>0?+d.h:37,qr=P.includes(d.qr)?d.qr:'left';
- const src=Array.isArray(d.docs)?d.docs:[d];const docs=src.map((x,i)=>nDoc(x,w,h,qr,i)).filter(Boolean);
+ const src=(Array.isArray(d.docs)?d.docs:[d]).map(x=>x&&d.view&&!x.view?{...x,view:d.view}:x);const docs=src.map((x,i)=>nDoc(x,w,h,qr,i)).filter(Boolean);
  return docs.length?docs:null}
-function drawQR(doc,text,x,y,size){if(!text)return;const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=size/(n+4);
- doc.setFillColor(0,0,0);
- for(let r=0;r<n;r++){let c=0;while(c<n){if(q.isDark(r,c)){let e=c;while(e+1<n&&q.isDark(r,e+1))e++;
-   doc.rect(x+(c+2)*m,y+(r+2)*m,(e-c+1)*m+0.01,m+0.01,'F');c=e+1}else c++}}}
-const PT=2.835;
+const PT=2.835,PX=600/25.4,FONT='"Segoe UI",system-ui,Arial,sans-serif';
 // line styles: n=normal, b=bold, s=small, B=big bold. Default: first line bold, rest normal.
 const LH=1.25,K={n:1,b:1,s:0.6,B:2};
 function sty(L){return L.l.map((_,i)=>{const v=L.s&&L.s[i];return K[v]?v:(L.s?'n':(i===0?'b':'n'))})}
-function fitFs(doc,L,bw,bh){const st=sty(L);const tot=st.reduce((a,v)=>a+K[v]*LH,0)||1;let fs=Math.min(10,bh*PT/tot);
- L.l.forEach((t,i)=>{doc.setFont('helvetica',st[i]==='b'||st[i]==='B'?'bold':'normal');const w=doc.getStringUnitWidth(t)/PT*K[st[i]];if(w*fs>bw)fs=bw/w});
- return Math.max(4,Math.floor(fs*4)/4)}
-function drawLines(doc,L,x,y,bw,bh,align,fs){const st=sty(L);if(!L.l.length)return;
- const hs=st.map(v=>fs*K[v]/PT*LH),tot=hs.reduce((a,b)=>a+b,0);let yy=y+Math.max(0,(bh-tot)/2);
- L.l.forEach((t,i)=>{const f=fs*K[st[i]];doc.setFont('helvetica',st[i]==='b'||st[i]==='B'?'bold':'normal');doc.setFontSize(f);
-  doc.text(t,align==='center'?x+bw/2:x,yy+f/PT*0.95,{align:align==='center'?'center':'left',maxWidth:bw});yy+=hs[i]})}
-function boxes(L){const m=1.5,W=L.w,H=L.h,g=1.5,fh=L.ft?3:0;
+function setFont(c,v,pt){c.font=(v==='b'||v==='B'?'700 ':'600 ')+(pt/PT*PX)+'px '+FONT}
+function width(c,t,v,pt){setFont(c,v,pt);return c.measureText(t).width/PX}
+function fitFs(c,L,bw,bh){const tot=sty(L).reduce((p,v)=>p+K[v]*LH,0)||1;return Math.min(9*(L.k||1),Math.floor(bh*PT/tot*4)/4)}
+function boxes(L){const m=1.5,W=L.w,H=L.h,g=1.5,fh=L.ft?3+2.6*(L.ft.split('\n').length-1):0;
  if(L.qr==='none'||!L.q)return{t:[m,m,W-2*m,H-2*m-fh,'left'],f:L.ft?[m,H-m,W-2*m]:null};
  if(L.qr==='top'){const s=Math.min(W-2*m,H*0.5);return{q:[(W-s)/2,m,s],f:L.ft?[(W-s)/2,m+s+2.6,s]:null,t:[m,m+s+g+fh,W-2*m,H-s-2*m-g-fh,'center']}}
  const s=Math.min(H-2*m-fh,W*0.42);const qy=(H-s-fh)/2;
  return{q:[m,qy,s],f:L.ft?[m,qy+s+2.6,s]:null,t:[m+s+g,m,W-s-2*m-g,H-2*m,'left']}}
-function labelPage(doc,L,fs){const b=boxes(L);if(b.q)drawQR(doc,L.q,...b.q);
- if(b.f){doc.setFont('helvetica','normal');let f=6;while(f>3&&doc.getStringUnitWidth(L.ft)*f/PT>b.f[2])f-=0.25;doc.setFontSize(f);doc.text(L.ft,b.f[0]+b.f[2]/2,b.f[1],{align:'center'})}
- drawLines(doc,L,...b.t,fs)}
-function makePdf(dc){const {jsPDF}=window.jspdf;const ori=L=>L.w>=L.h?'landscape':'portrait';const f=dc.labels[0];
+// Text of one label as a 600 dpi picture. Preview and PDF both use it, so they look the same.
+function textCanvas(L,fs){const cv=document.createElement('canvas');cv.width=Math.round(L.w*PX);cv.height=Math.round(L.h*PX);
+ const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#000';
+ const b=boxes(L);
+ if(b.f){const fl=L.ft.split('\n');let f=6.5;while(f>3&&fl.some(t=>width(c,t,'b',f)>b.f[2]+2))f-=0.25;setFont(c,'b',f);c.textAlign='center';fl.forEach((t,i)=>c.fillText(t,(b.f[0]+b.f[2]/2)*PX,(b.f[1]+2.6*i)*PX))}
+ const [x,y,bw,bh,align]=b.t,st=sty(L),hs=st.map(v=>fs*K[v]/PT*LH),tot=hs.reduce((p,q)=>p+q,0);let yy=y+Math.max(0,(bh-tot)/2);
+ c.textAlign=align==='center'?'center':'left';
+ L.l.forEach((t,i)=>{let f=fs*K[st[i]];const w=width(c,t,st[i],f);if(w>bw)f*=bw/w;setFont(c,st[i],f);c.fillText(t,(align==='center'?x+bw/2:x)*PX,(yy+f/PT*0.95)*PX,bw*PX);yy+=hs[i]});
+ return cv}
+function qrCells(text,x,y,size,rect){if(!text)return;const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=size/(n+4);
+ for(let r=0;r<n;r++){let c=0;while(c<n){if(q.isDark(r,c)){let e=c;while(e+1<n&&q.isDark(r,e+1))e++;
+   rect(x+(c+2)*m,y+(r+2)*m,(e-c+1)*m+0.01,m+0.01);c=e+1}else c++}}}
+function docFs(dc){const c=document.createElement('canvas').getContext('2d');
+ return Math.min(...dc.labels.map(L=>{const t=boxes(L).t;return fitFs(c,L,t[2],t[3])}))}
+function preview(L,fs){const cv=textCanvas(L,fs),c=cv.getContext('2d'),b=boxes(L);c.fillStyle='#000';
+ if(b.q)qrCells(L.q,...b.q,(x,y,w,h)=>c.fillRect(x*PX,y*PX,w*PX,h*PX));
+ cv.style.width=L.w*1.5+'mm';cv.style.maxWidth='100%';return cv}
+function makePdf(dc){const {jsPDF}=window.jspdf;const ori=L=>L.w>=L.h?'landscape':'portrait';const f=dc.labels[0],fs=docFs(dc);
  const doc=new jsPDF({orientation:ori(f),unit:'mm',format:[f.w,f.h]});
- const fs=Math.min(...dc.labels.map(L=>{const t=boxes(L).t;return fitFs(doc,L,t[2],t[3])}));
- dc.labels.forEach((L,i)=>{if(i)doc.addPage([L.w,L.h],ori(L));labelPage(doc,L,fs)});
+ dc.labels.forEach((L,i)=>{if(i)doc.addPage([L.w,L.h],ori(L));doc.addImage(textCanvas(L,fs),'PNG',0,0,L.w,L.h,undefined,'FAST');
+  const b=boxes(L);doc.setFillColor(0,0,0);if(b.q)qrCells(L.q,...b.q,(x,y,w,h)=>doc.rect(x,y,w,h,'F'))});
  return new File([doc.output('blob')],dc.name+'.pdf',{type:'application/pdf'})}
-function makeXlsx(dc){const wb=XLSX.utils.book_new();const maxL=Math.max(...dc.labels.map(L=>L.l.length));
- const head=dc.cols&&dc.cols.length?dc.cols:['QR'].concat(Array.from({length:maxL},(_,i)=>'Line '+(i+1)));
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([head].concat(dc.labels.map(L=>[L.q].concat(L.l)))),(dc.name.slice(0,28)||'Labels'));
- return new File([XLSX.write(wb,{bookType:'xlsx',type:'array'})],dc.name+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();msg('Downloaded: '+f.name)}
 function msg(t){$('m').textContent=t}
-async function share(f){
- if(!(navigator.canShare&&navigator.canShare({files:[f]}))){msg('Send not available on this device — use Download PDF');return}
- try{await navigator.share({files:[f],title:f.name});msg('Sent to printer app: '+f.name)}
- catch(e){msg(e.name==='AbortError'?'Send cancelled':'Send failed: '+e.message)}}
 function safe(fn){try{return fn()}catch(e){msg('Error: '+e.message);return null}}
 function row(k,v){return v===''||v==null?'':`<tr><td>${k}</td><td><b>${esc(v)}</b></td></tr>`}
-function card(dc,i){const f=dc.labels[0],z=dc.labels[dc.labels.length-1];
- const sizes=[...new Set(dc.labels.map(L=>L.w+' × '+L.h+' mm'))].join(', ');
+// ---- Templates: what each type must print, what is ticked at first, what is offered ----
+const F={item:'Item code',ft:'Type - Form',qty:'Qty',rc:'Received',sn:'Season',hv:'Harvest'};
+const SRC={who:'Received (SRC)',must:[F.qty,F.rc],on:[F.item,F.ft],opt:[F.sn,F.hv]};
+const RND={who:'Received (RnD)',must:[F.qty,F.rc],on:[F.item,F.ft],opt:[],safe:true};
+const TPL={SRC_Sample:{title:'SRC Sample Labels',...SRC},SRC_Stock:{title:'SRC Stock Labels',...SRC},
+ RnD_Sample:{title:'RnD Sample Labels',...RND},RnD_Stock:{title:'RnD Stock Labels',...RND}};
+const PREFIX={[F.sn]:'Season ',[F.hv]:'Harvest '};
+const BASE=[F.item,F.ft,F.qty,F.sn,F.hv];
+const blank=v=>v==null||String(v).trim()===''||v==='—'||v==='Not Available';
+const today=()=>{const d=new Date(),m='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+ return String(d.getDate()).padStart(2,'0')+'-'+m[d.getMonth()]+'-'+String(d.getFullYear()).slice(2)};
+// fields the page offers: known ones, plus any other the app sends (never on RnD labels)
+function fieldsOf(t,doc){const known=[...t.must,...t.on,...t.opt];
+ const sent=new Set(doc.labels.flatMap(L=>Object.keys(L.f||{})));
+ const extra=t.safe?[]:[...sent].filter(n=>!Object.values(F).includes(n));
+ return [...BASE.filter(n=>known.includes(n)&&(t.must.includes(n)||sent.has(n))),...extra]}
+function defaults(t,all){return{w:50,h:25,size:1,order:all.slice(),on:all.filter(n=>t.must.includes(n)||t.on.includes(n)),rc:true}}
+const num=(v,lo,hi,d)=>{v=+v;return v>=lo&&v<=hi?v:d};
+function load(key,t,all){const d=defaults(t,all);let v=null;try{v=JSON.parse(localStorage.getItem('lp4:'+key))}catch(e){}
+ if(!v)return d;const order=(v.order||[]).filter(n=>all.includes(n));all.forEach(n=>{if(!order.includes(n))order.push(n)});
+ return{w:num(v.w,25,100,50),h:num(v.h,15,100,25),size:num(v.size,0.7,1.3,1),order,on:order.filter(n=>(v.on||[]).includes(n)||t.must.includes(n))}}
+function build(t,doc,cfg){const date=doc.date||today();
+ return{view:t.safe?'rnd':'src',name:(t.title+' '+date).replace(/[\\/:*?"<>|#%&]+/g,'_'),
+  labels:doc.labels.map(L=>{const f=L.f||{},code=String(L.code||L.q||'');
+   const l=[code].concat(cfg.order.filter(n=>cfg.on.includes(n)&&!blank(f[n])).map(n=>(PREFIX[n]||'')+f[n]));
+   return{q:String(L.q||code),code,l,s:l.map((_,i)=>i?'n':'B'),ft:blank(f[F.rc])?'':t.who+'\n'+f[F.rc],w:cfg.w,h:cfg.h,qr:'left',k:cfg.size}})}}
+function summary(dc){const f=dc.labels[0],z=dc.labels[dc.labels.length-1];
+ return row('How many labels',dc.labels.length)+row('Starting',f.code||f.l[0]||f.q)+row('Ending',z.code||z.l[0]||z.q)}
+function downloadButton(get){const b=document.createElement('button');b.textContent='⬇ Download PDF';
+ b.onclick=()=>{const x=safe(()=>makePdf(get()));if(x)download(x)};return b}
+function templateCard(key,doc){const t=TPL[key],all=fieldsOf(t,doc);let cfg=load(key,t,all),dc;
  const el=document.createElement('div');el.className='card';
- el.innerHTML=`<div class="dn">${esc(dc.name)}</div><table class="kv">
-  ${row('LOT ID',dc.lot)}${row('No. of labels',dc.labels.length+(dc.labels.length===1?' label':' labels'))}
-  ${row('Label nos.',dc.labels.length>1?f.q+'  →  '+z.q:f.q)}
-  ${row('Label size',sizes+' · QR '+f.qr)}
-  ${row('Default qty / bag',dc.qty?dc.qty+' kg':'')}${row('Qty from',dc.qtyFrom)}${row('Total kg',dc.kg?dc.kg+' kg':'')}
- </table>`;
- const b1=document.createElement('button');b1.textContent='⬇ Download PDF to phone';b1.onclick=()=>{const x=safe(()=>makePdf(dc));if(x)download(x)};
- const r=document.createElement('div');r.className='two';
- const b2=document.createElement('button');b2.className='sec';b2.textContent='📊 Export Excel';b2.onclick=()=>{const x=safe(()=>makeXlsx(dc));if(x)download(x)};
- const b3=document.createElement('button');b3.className='sec';b3.textContent='📤 Send PDF to printer';b3.onclick=()=>{const x=safe(()=>makePdf(dc));if(x)share(x)};
- r.append(b2,b3);el.append(b1,r);return el}
+ el.innerHTML=`<div class="head"><div class="dn">${esc(t.title)} | ${esc(doc.date||today())}</div><button class="gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button></div><div class="sample"></div><div class="cap"></div><div class="opt" hidden></div>
+  <div class="warn err"></div><table class="kv"></table>`;
+ const q=c=>el.querySelector(c);
+ function render(){dc=build(t,doc,cfg);
+  q('.sample').replaceChildren(preview(dc.labels[0],docFs(dc)));
+  q('.cap').textContent='Sample shown 1.5× · prints at '+cfg.w+' × '+cfg.h+' mm';
+  const miss=doc.labels.filter(L=>t.must.some(n=>blank((L.f||{})[n]))).map(L=>L.code||L.q);
+  q('.warn').textContent=miss.length?'Qty or received date missing: '+miss.join(', '):'';
+  q('.kv').innerHTML=summary(dc);
+  const o=q('.opt');
+  o.innerHTML=`<div class="r">Size <input type="number" class="w" min="25" max="100" value="${cfg.w}"> × <input type="number" class="h" min="15" max="100" value="${cfg.h}"> mm</div>
+   <div class="r">Text <select class="ts"><option value="0.85">Small</option><option value="1">Normal</option><option value="1.15">Large</option></select></div>`
+   +cfg.order.map((n,i)=>`<div class="r"><input type="checkbox" id="${key}${i}" data-n="${esc(n)}" ${cfg.on.includes(n)?'checked':''} ${t.must.includes(n)?'disabled':''}>
+    <label for="${key}${i}">${esc(n)} ${t.must.includes(n)?'<span class="tag">always</span>':''}</label>
+    <button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<cfg.order.length-1?'':'disabled'}>↓</button></div>`).join('')
+   +`<div class="r"><input type="checkbox" checked disabled><label>${esc(t.who)} date, under the QR <span class="tag">always</span></label></div>
+   <div class="r"><button class="save">Save as default</button><button class="reset">Reset</button><span class="tag said"></span></div>`;
+  o.querySelector('.ts').value=String(cfg.size);
+  o.querySelector('.w').onchange=e=>{cfg.w=num(e.target.value,25,100,cfg.w);render()};
+  o.querySelector('.h').onchange=e=>{cfg.h=num(e.target.value,15,100,cfg.h);render()};
+  o.querySelector('.ts').onchange=e=>{cfg.size=+e.target.value;render()};
+  o.querySelectorAll('[data-n]').forEach(c=>c.onchange=()=>{const n=c.dataset.n;cfg.on=c.checked?[...cfg.on,n]:cfg.on.filter(x=>x!==n);render()});
+  const move=(i,j)=>{[cfg.order[i],cfg.order[j]]=[cfg.order[j],cfg.order[i]];render()};
+  o.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>move(+x.dataset.up,+x.dataset.up-1));
+  o.querySelectorAll('[data-dn]').forEach(x=>x.onclick=()=>move(+x.dataset.dn,+x.dataset.dn+1));
+  o.querySelector('.save').onclick=()=>{let m='Saved on this device';try{localStorage.setItem('lp4:'+key,JSON.stringify(cfg))}catch(e){m='Could not save'}o.querySelector('.said').textContent=m};
+  o.querySelector('.reset').onclick=()=>{try{localStorage.removeItem('lp4:'+key)}catch(e){}cfg=defaults(t,all);render()};
+ }
+ render();el.append(downloadButton(()=>dc));
+ q('.gear').onclick=()=>{const o=q('.opt');o.hidden=!o.hidden;q('.gear').setAttribute('aria-expanded',String(!o.hidden))};return{el,get:()=>dc}}
+// data without a template name: print exactly what was sent
+function plainCard(dc){const el=document.createElement('div');el.className='card';const f=dc.labels[0];
+ el.innerHTML=`<div class="dn">${esc(dc.name)}</div><div class="sample"></div>
+  <div class="cap">Sample shown 1.5× · prints at ${f.w} × ${f.h} mm</div><table class="kv">${summary(dc)}</table>`;
+ el.querySelector('.sample').appendChild(preview(f,docFs(dc)));el.append(downloadButton(()=>dc));return{el,get:()=>dc}}
 function show(){const raw=readData();msg('');$('btns').innerHTML='';$('info').innerHTML='';$('info').hidden=false;
  if(!raw){$('info').innerHTML='No data. Open this page from <b>Power Apps → Print</b>.';return}
- D=norm(raw);
- if(!D){$('info').innerHTML='<span class="err">Data in link is not readable. Go back to Power Apps and tap Print again.</span>';return}
- $('info').hidden=true;D.forEach((dc,i)=>$('btns').appendChild(card(dc,i)));
- if(raw.auto===true){const x=safe(()=>makePdf(D[0]));if(x)download(x)}}
-window.addEventListener('hashchange',show);show();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ const bad=()=>{$('info').innerHTML='<span class="err">Data in link is not readable. Go back to Power Apps and tap Print again.</span>'};
+ if(raw==='bad')return bad();
+ const cards=(Array.isArray(raw.docs)?raw.docs:[raw]).map(d=>{if(!d||!Array.isArray(d.labels)||!d.labels.length)return null;
+  if(d.tpl)return TPL[d.tpl]?safe(()=>templateCard(d.tpl,d)):null;
+  const n=norm({v:raw.v,w:raw.w,h:raw.h,qr:raw.qr,view:raw.view,docs:[d]});return n?safe(()=>plainCard(n[0])):null}).filter(Boolean);
+ if(!cards.length)return bad();
+ $('info').hidden=true;cards.forEach(c=>$('btns').appendChild(c.el));
+ if(raw.auto===true){const x=safe(()=>makePdf(cards[0].get()));if(x)download(x)}}
+window.addEventListener('hashchange',show);(document.fonts?document.fonts.ready:Promise.resolve()).then(show);
 </script></body></html>

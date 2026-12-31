@@ -29,6 +29,7 @@ button.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .opt input[type=number]{width:64px}.opt input,.opt select{font:inherit}
 .tag{color:var(--muted);font-size:12px}
 hr{border:none;border-top:1px solid #ddd;margin:8px 0}
+.two{display:flex;gap:10px;justify-content:center;margin-top:10px}.two button{width:auto;flex:0 1 190px;margin:0;padding:10px 8px;font-size:15px}
 </style></head><body><div class="wrap">
 <h1>Label Printer v4.0</h1>
 <div id="info" class="card">Waiting for data from Power Apps…</div>
@@ -2797,8 +2798,10 @@ function makePdf(dc){if(dc.labels.length>MAX)throw new Error('Maximum is '+MAX+'
  const doc=new jsPDF({orientation:ori(f),unit:'mm',format:[f.w,f.h]});
  dc.labels.forEach((L,i)=>{if(i)doc.addPage([L.w,L.h],ori(L));doc.addImage(textCanvas(L,fs),'PNG',0,0,L.w,L.h,undefined,'FAST');
   const b=boxes(L);doc.setFillColor(0,0,0);if(b.q)qrCells(L.q,...b.q,(x,y,w,h)=>doc.rect(x,y,w,h,'F'))});
- return new File([doc.output('blob')],dc.name+'.pdf',{type:'application/pdf'})}
-function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();msg('Downloaded: '+f.name)}
+ return Object.assign(new File([doc.output('blob')],dc.name+'.pdf',{type:'application/pdf'}),{labels:dc.labels.length})}
+// "Labels Generated: <list>"; the list name comes from what the app sent
+const made=f=>'Labels Generated: '+f.name.replace(/\.pdf$/,'').replace(/ \d{2}-[A-Za-z]{3}-\d{2}$/,'').replace(/ Labels?$/i,'')+(f.labels?' ('+f.labels+')':'');
+function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();msg(made(f)+' · Downloaded')}
 function msg(t){$('m').textContent=t}
 function safe(fn){try{return fn()}catch(e){msg('Error: '+e.message);return null}}
 function row(k,v){return v===''||v==null?'':`<tr><td>${k}</td><td><b>${esc(v)}</b></td></tr>`}
@@ -2838,8 +2841,11 @@ function build(t,doc,cfg){const date=doc.date||today();
    return{q:String(L.q||code),code,l,s:l.map((_,i)=>i?'n':'B'),ft:!t.under||blank(f[t.under])?'':t.who+'\n'+f[t.under],w:cfg.w,h:cfg.h,qr:'left',k:cfg.size}})}}
 function summary(dc){const f=dc.labels[0],z=dc.labels[dc.labels.length-1];
  return row('How many labels',dc.labels.length)+row('Starting',f.code||f.l[0]||f.q)+row('Ending',z.code||z.l[0]||z.q)}
-function downloadButton(get){const b=document.createElement('button');b.textContent='⬇ Download PDF';
- b.onclick=()=>{const x=safe(()=>makePdf(get()));if(x)download(x)};return b}
+function openPdf(f){const w=window.open(URL.createObjectURL(f),'_blank');msg(w?made(f)+' · Opened in a new tab':'Pop-up blocked. Allow pop-ups for this page, or use Download PDF.')}
+function downloadButton(get){const g=document.createElement('div');g.className='two';
+ const add=(text,cls,act)=>{const b=document.createElement('button');b.textContent=text;b.className=cls;
+  b.onclick=()=>{const x=safe(()=>makePdf(get()));if(x)act(x)};g.appendChild(b)};
+ add('\u2197 Open PDF','',openPdf);add('\u2b07 Download PDF','sec',download);return g}
 function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load(key,t,all),dc;
  const el=document.createElement('div');el.className='card';
  el.innerHTML=`<div class="head"><div class="dn">${esc(t.title)} | ${esc(doc.date||today())}</div><button class="gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button></div><div class="sample"></div><div class="cap"></div><div class="opt" hidden></div>

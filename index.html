@@ -30,6 +30,43 @@ button.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .tag{color:var(--muted);font-size:12px}
 hr{border:none;border-top:1px solid #ddd;margin:8px 0}
 .two{display:flex;gap:10px;justify-content:center;margin-top:10px}.two button{width:auto;flex:0 1 190px;margin:0;padding:10px 8px;font-size:15px}
+/* refreshed look */
+:root{--acc:#2f6b3a;--muted:#6b7280;--line:#e5e7eb;--soft:#f5f7f5}
+body{background:#eef1ee}
+.wrap{max-width:540px;padding:20px 14px}
+h1{font-size:19px;letter-spacing:-.2px;margin:0 2px 12px}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(17,40,23,.07)}
+.dn{font-size:16px;letter-spacing:-.1px}
+.head .gear{width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:10px;color:#374151;font-size:18px}
+.head .gear[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sample{background:var(--soft);border-radius:14px;padding:18px 10px 10px;margin:14px 0 12px}
+.sample canvas{outline:0;border-radius:3px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.card .kv{display:table;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0;text-align:center}
+.card .kv th{background:var(--soft);font-size:12px;font-weight:600;color:var(--muted);padding:7px 6px;border-bottom:1px solid var(--line)}
+.card .kv td,.card .kv td:first-child{width:auto;border:0;padding:9px 6px;font-size:15px;font-weight:700;color:#1d1d1d}
+.card .kv th+th,.card .kv td+td{border-left:1px solid var(--line)}
+.two{gap:10px;margin-top:14px}
+.two button{flex:1 1 0;min-height:46px;border-radius:12px;font-weight:600}
+.two button.sec{border-width:1px;border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.opt{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}
+.opt .r{min-height:38px;gap:10px;border-bottom:1px solid #f1f2f1}
+.opt .r:last-child{border-bottom:0;padding-top:10px}
+.opt input[type=number],.opt select{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff}
+.opt input[type=number]{width:72px}
+.opt input[type=checkbox]{appearance:none;-webkit-appearance:none;width:34px;height:20px;margin:0;border-radius:20px;background:#d1d5db;position:relative;flex:none;cursor:pointer}
+.opt input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.opt input[type=checkbox]:checked{background:var(--acc)}
+.opt input[type=checkbox]:checked::after{left:16px}
+.opt input[type=checkbox]:disabled{opacity:.45;cursor:default}
+.opt button{width:30px;height:30px;padding:0;border-color:var(--line);color:#374151}
+.opt button.save,.opt button.reset{width:auto;padding:0 14px;height:34px;font-weight:600}
+.opt button.save{background:var(--acc);border-color:var(--acc);color:#fff}
+.msg{text-align:center}
+/* order: count table, label sample, buttons, settings */
+#btns .card{display:flex;flex-direction:column}
+#btns .card .kv{order:1;margin-top:14px}#btns .card .sample{order:2}#btns .card .warn{order:3}
+#btns .card .opt{order:4;margin:0 0 4px}#btns .card .two{order:5;margin-top:10px}
 </style></head><body><div class="wrap">
 <h1>Label Printer v4.0</h1>
 <div id="info" class="card">Waiting for data from Power Apps…</div>
@@ -2769,7 +2806,22 @@ const LH=1.25,K={n:1,b:1,s:0.6,B:2};
 function sty(L){return L.l.map((_,i)=>{const v=L.s&&L.s[i];return K[v]?v:(L.s?'n':(i===0?'b':'n'))})}
 function setFont(c,v,pt){c.font=(v==='b'||v==='B'?'700 ':'600 ')+(pt/PT*PX)+'px '+FONT}
 function width(c,t,v,pt){setFont(c,v,pt);return c.measureText(t).width/PX}
-function fitFs(c,L,bw,bh){const tot=sty(L).reduce((p,v)=>p+K[v]*LH,0)||1;return Math.min(9*(L.k||1),Math.floor(bh*PT/tot*4)/4)}
+// one value broken to the width: at " - " first, then between words
+function wrapOne(c,t,k,f,bw){const fits=x=>width(c,x,k,f)<=bw,out=[];if(fits(t))return[t];
+ String(t).split(' - ').forEach(part=>{let line='';
+  part.split(' ').forEach(w=>{const next=line?line+' '+w:w;if(line&&!fits(next)){out.push(line);line=w}else line=next});
+  if(line)out.push(line)});
+ return out}
+// each value from the app gets its own size: only the one that needs the room gets smaller, the code last
+function lay(c,L,bw,bh){const st=sty(L),tot=st.reduce((p,v)=>p+K[v]*LH,0)||1;
+ const base=Math.min(9*(L.k||1),Math.floor(bh*PT/tot*4)/4),size=st.map(v=>base*K[v]);
+ const rows=i=>i===L.qi?[L.l[i]]:wrapOne(c,L.l[i],st[i],size[i],bw),tall=i=>rows(i).length*size[i]/PT*LH;
+ while(L.l.reduce((p,_,i)=>p+tall(i),0)>bh+0.01){
+  let can=size.map((_,i)=>i).filter(i=>size[i]>4&&st[i]!=='B');if(!can.length)can=size.map((_,i)=>i).filter(i=>size[i]>4);
+  if(!can.length)break;size[can.reduce((m,i)=>tall(i)>tall(m)?i:m)]-=0.25}
+ return L.l.flatMap((_,i)=>rows(i).map(t=>({t,k:st[i],f:size[i],mark:i===L.qi,pre:L.pre,mq:L.mq})))}
+function fitFs(c,L,bw,bh){const tot=sty(L).reduce((p,v)=>p+K[v]*LH,0)||1;let f=Math.min(9*(L.k||1),Math.floor(bh*PT/tot*4)/4);
+ return f}
 function boxes(L){const m=1.5,W=L.w,H=L.h,g=1.5,fh=L.ft?3+2.6*(L.ft.split('\n').length-1):0;
  if(L.qr==='none'||!L.q)return{t:[m,m,W-2*m,H-2*m-fh,'left'],f:L.ft?[m,H-m,W-2*m]:null};
  if(L.qr==='top'){const s=Math.min(W-2*m,H*0.5);return{q:[(W-s)/2,m,s],f:L.ft?[(W-s)/2,m+s+2.6,s]:null,t:[m,m+s+g+fh,W-2*m,H-s-2*m-g-fh,'center']}}
@@ -2780,9 +2832,15 @@ function textCanvas(L,fs){const cv=document.createElement('canvas');cv.width=Mat
  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#000';
  const b=boxes(L);
  if(b.f){const fl=L.ft.split('\n');let f=6.5;while(f>3&&fl.some(t=>width(c,t,'b',f)>b.f[2]+2))f-=0.25;setFont(c,'b',f);c.textAlign='center';fl.forEach((t,i)=>c.fillText(t,(b.f[0]+b.f[2]/2)*PX,(b.f[1]+2.6*i)*PX))}
- const [x,y,bw,bh,align]=b.t,st=sty(L),hs=st.map(v=>fs*K[v]/PT*LH),tot=hs.reduce((p,q)=>p+q,0);let yy=y+Math.max(0,(bh-tot)/2);
+ const [x,y,bw,bh,align]=b.t,lines=lay(c,L,bw,bh),tot=lines.reduce((p,v)=>p+v.f/PT*LH,0);let yy=y+Math.max(0,(bh-tot)/2);
  c.textAlign=align==='center'?'center':'left';
- L.l.forEach((t,i)=>{let f=fs*K[st[i]];const w=width(c,t,st[i],f);if(w>bw)f*=bw/w;setFont(c,st[i],f);c.fillText(t,(align==='center'?x+bw/2:x)*PX,(yy+f/PT*0.95)*PX,bw*PX);yy+=hs[i]});
+ lines.forEach(v=>{if(v.mark){const pad=0.7,hh=v.f/PT*LH;let f=v.f,pw=v.pre?width(c,v.pre,v.k,f):0,qw=width(c,v.mq,'b',f);
+  const all=pw+qw+2*pad;if(all>bw){const r=(bw-2*pad)/(pw+qw);f*=r;pw*=r;qw*=r}
+  const x0=align==='center'?x+bw/2-(pw+qw+2*pad)/2:x,base=(yy+f/PT*0.95)*PX;c.textAlign='left';
+  if(v.pre){setFont(c,v.k,f);c.fillText(v.pre,x0*PX,base)}
+  c.fillRect((x0+pw)*PX,yy*PX,(qw+2*pad)*PX,hh*PX);setFont(c,'b',f);c.fillStyle='#fff';c.fillText(v.mq,(x0+pw+pad)*PX,base);
+  c.fillStyle='#000';c.textAlign=align==='center'?'center':'left';yy+=hh;return}
+  let f=v.f;const w=width(c,v.t,v.k,f);if(w>bw)f*=bw/w;setFont(c,v.k,f);c.fillText(v.t,(align==='center'?x+bw/2:x)*PX,(yy+f/PT*0.95)*PX,bw*PX);yy+=v.f/PT*LH});
  return cv}
 function qrCells(text,x,y,size,rect){if(!text)return;const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=size/(n+4);
  for(let r=0;r<n;r++){let c=0;while(c<n){if(q.isDark(r,c)){let e=c;while(e+1<n&&q.isDark(r,e+1))e++;
@@ -2840,10 +2898,12 @@ function load(key,t,all){const d=defaults(t,all);let v=null;try{v=JSON.parse(loc
 function build(t,doc,cfg){const date=doc.date||today();
  return{view:t.safe?'rnd':'src',name:(t.title+' '+date).replace(/[\\/:*?"<>|#%&]+/g,'_'),
   labels:doc.labels.map(L=>{const f=L.f||{},code=String(L.code||L.q||'');
-   const l=[code].concat(cfg.order.filter(n=>cfg.on.includes(n)&&!blank(f[n])).map(n=>(PREFIX[n]||'')+f[n]));
-   return{q:String(L.q||code),code,l,s:l.map((_,i)=>i?'n':'B'),ft:!t.under||blank(f[t.under])?'':t.who+'\n'+f[t.under],w:cfg.w,h:cfg.h,qr:'left',k:cfg.size}})}}
-function summary(dc){const f=dc.labels[0],z=dc.labels[dc.labels.length-1];
- return row('How many labels',dc.labels.length)+row('Starting',f.code||f.l[0]||f.q)+row('Ending',z.code||z.l[0]||z.q)}
+   const shown=cfg.order.filter(n=>cfg.on.includes(n)&&!blank(f[n])),has=shown.includes(F.qty);
+   const val=n=>(PREFIX[n]||'')+f[n],mq=has?val(F.qty):'',item=has&&shown.includes(F.item)?val(F.item)+' | ':'';
+   const l=[code].concat(has?[item+mq]:[],shown.filter(n=>!has||(n!==F.qty&&n!==F.item)).map(val));
+   return{q:String(L.q||code),code,l,qi:has?1:-1,mq,pre:item,s:l.map((_,i)=>i?'n':'B'),ft:!t.under||blank(f[t.under])?'':t.who+'\n'+f[t.under],w:cfg.w,h:cfg.h,qr:'left',k:cfg.size}})}}
+function summary(dc){const f=dc.labels[0],z=dc.labels[dc.labels.length-1],code=L=>esc(L.code||L.l[0]||L.q);
+ return '<tr><th>Label Count</th><th>First Label Code</th><th>Last Label Code</th></tr><tr><td>'+dc.labels.length+'</td><td>'+code(f)+'</td><td>'+code(z)+'</td></tr>'}
 function openPdf(get){const w=window.open('','_blank');if(w)w.document.write('<title>Labels</title><p style="font-family:sans-serif">Preparing labels...</p>');
  setTimeout(()=>{const f=safe(()=>makePdf(get()));if(!f){if(w)w.close();return}
   const u=URL.createObjectURL(f);if(w&&!w.closed){w.location.href=u;msg(made(f)+' \u00b7 Opened in a new tab')}else msg(made(f));
@@ -2851,7 +2911,7 @@ function openPdf(get){const w=window.open('','_blank');if(w)w.document.write('<t
 function downloadButton(get){const g=document.createElement('div');g.className='two';
  const add=(text,cls,act)=>{const b=document.createElement('button');b.textContent=text;b.className=cls;
   b.onclick=()=>{const x=safe(()=>makePdf(get()));if(x)act(x)};g.appendChild(b)};
- add('\u2197 Open PDF','',null);g.firstChild.onclick=()=>openPdf(get);add('\u2b07 Download PDF','sec',download);return g}
+ add('\u2197 Open Label PDF','',null);g.firstChild.onclick=()=>openPdf(get);add('\u2b07 Download Label PDF','sec',download);return g}
 function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load(key,t,all),dc;
  const el=document.createElement('div');el.className='card';
  el.innerHTML=`<div class="head"><div class="dn">${esc(t.title)} | ${esc(doc.date||today())}</div><button class="gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button></div><div class="sample"></div><div class="opt" hidden></div>

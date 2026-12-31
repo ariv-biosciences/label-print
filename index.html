@@ -16,10 +16,12 @@ button.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .err{color:#a33;font-weight:600}
 .dn{font-weight:700;font-size:16px;margin-bottom:6px}.kv{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:4px}
 .kv td{padding:3px 0;border-bottom:1px solid #eee;vertical-align:top}.kv td:first-child{color:var(--muted);width:42%}
+.pv{margin:8px 0 4px}.pv svg{width:100%;height:auto;max-height:300px;display:block;background:#fff;border:1px solid #999;border-radius:4px}.pv small{color:var(--muted)}
+.warn{background:#fff4e0;border:1px solid #e0a030;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:14px}
 .two{display:flex;gap:8px}.two button{margin-top:8px;font-size:15px;padding:12px 6px}
 hr{border:none;border-top:1px solid #ddd;margin:8px 0}
 </style></head><body><div class="wrap">
-<h1>Ariv Label Print</h1><div class="sub">Generic · opened from Power Apps · works offline · stores nothing · v3.9</div>
+<h1>Ariv Label Print</h1><div class="sub">Generic · opened from Power Apps · works offline · stores nothing · v3.10</div>
 <div id="info" class="card">Waiting for data from Power Apps…</div>
 <div id="btns"></div>
 <div class="msg" id="m"></div>
@@ -2734,18 +2736,25 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
  { v:2, w:50.8, h:37, qr:"left"|"top"|"none",          defaults (mm)
    docs:[ { name:"Bags_ORD0142", w?, h?, qr?, cols?:[..],  one PDF per doc
             labels:[ {q:"QR text", l:["line 1 (bold)","line 2",...], w?, h?, qr?} ] } ] }
+ s (per doc or label) = line styles: B big bold, b bold, n normal, s small. ft = small text under the QR.
+ auto:true = the first PDF downloads by itself (not when a label is empty).
  Old form { name, labels:[..] } = one doc. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=['left','top','none'];let D=null;
 function readData(){const h=location.hash;if(!h.startsWith('#d='))return null;
- try{return JSON.parse(decodeURIComponent(h.slice(3)))}catch(e){try{return JSON.parse(h.slice(3))}catch(e2){return 'bad'}}}
+ let t=h.slice(3);
+ // raw, encoded once, or encoded twice (some senders encode again)
+ for(let i=0;i<3;i++){try{const d=JSON.parse(t);if(d&&typeof d==='object')return d}catch(e){}try{t=decodeURIComponent(t)}catch(e){break}}
+ return 'bad'}
+// A text can also arrive as {"Value":"text"} (a list that was not flattened by the sender).
+const val=v=>{if(v&&typeof v==='object')v=v.Value;return v==null||typeof v==='object'?'':String(v)};
 function nDoc(x,dw,dh,dq,i){if(!x||!Array.isArray(x.labels)||!x.labels.length)return null;
  const w=+x.w>0?+x.w:dw,h=+x.h>0?+x.h:dh,qr=P.includes(x.qr)?x.qr:dq;
  return {name:String(x.name||('Labels '+(i+1))).replace(/[\\/:*?"<>|#%&]+/g,'_').trim()||'Labels',cols:Array.isArray(x.cols)?x.cols.map(String):null,
   lot:x.lot==null?'':String(x.lot),kg:x.kg==null?'':String(x.kg),qty:x.qty==null?'':String(x.qty),qtyFrom:x.qtyFrom==null?'':String(x.qtyFrom),
-  labels:x.labels.map(L=>({q:L.q==null?'':String(L.q),l:(Array.isArray(L.l)?L.l:[]).map(v=>v==null?'':String(v)),
-   s:Array.isArray(L.s)?L.s.map(String):(Array.isArray(x.s)?x.s.map(String):null),ft:L.ft!=null?String(L.ft):(x.ft!=null?String(x.ft):''),
+  labels:x.labels.map(L=>({q:val(L.q),l:(Array.isArray(L.l)?L.l:[]).map(val),
+   s:Array.isArray(L.s)?L.s.map(val):(Array.isArray(x.s)?x.s.map(val):null),ft:L.ft!=null?String(L.ft):(x.ft!=null?String(x.ft):''),
    w:+L.w>0?+L.w:w,h:+L.h>0?+L.h:h,qr:P.includes(L.qr)?L.qr:qr}))}}
 function norm(d){if(!d||d==='bad')return null;
  const w=+d.w>0?+d.w:50.8,h=+d.h>0?+d.h:37,qr=P.includes(d.qr)?d.qr:'left';
@@ -2774,6 +2783,18 @@ function boxes(L){const m=1.5,W=L.w,H=L.h,g=1.5,fh=L.ft?3:0;
 function labelPage(doc,L,fs){const b=boxes(L);if(b.q)drawQR(doc,L.q,...b.q);
  if(b.f){doc.setFont('helvetica','normal');let f=6;while(f>3&&doc.getStringUnitWidth(L.ft)*f/PT>b.f[2])f-=0.25;doc.setFontSize(f);doc.text(L.ft,b.f[0]+b.f[2]/2,b.f[1],{align:'center'})}
  drawLines(doc,L,...b.t,fs)}
+// Preview: the same drawing code as the PDF, drawn on screen instead.
+function svgDoc(w,h){const {jsPDF}=window.jspdf;const mm=new jsPDF({unit:'mm'});let o='',f=10,b='normal';const n=v=>(+v).toFixed(3);
+ const D={setFillColor(){},setFont(_,t){b=t;mm.setFont('helvetica',t)},setFontSize(v){f=v},getStringUnitWidth(t){return mm.getStringUnitWidth(t)},
+  rect(x,y,a,c){o+=`<path d="M${n(x)} ${n(y)}h${n(a)}v${n(c)}h-${n(a)}z"/>`},
+  text(t,x,y,op){op=op||{};mm.setFontSize(f);const L=op.maxWidth?mm.splitTextToSize(String(t),op.maxWidth):[String(t)];
+   L.forEach((v,i)=>{const tw=mm.getStringUnitWidth(v)*f/PT;o+=`<text x="${n(x)}" y="${n(y+i*f/PT*1.15)}" font-size="${n(f/PT)}" font-weight="${b==='bold'?700:400}"${op.align==='center'?' text-anchor="middle"':''}${tw?` textLength="${n(tw)}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(v)}</text>`})}};
+ D.svg=()=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="First label" font-family="Helvetica,Arial,sans-serif">${o}</svg>`;return D}
+function lotFs(dc){return Math.min(...dc.labels.map(L=>{const t=boxes(L).t;return fitFs(svgDoc(1,1),L,t[2],t[3])}))}
+function preview(dc){const L=dc.labels[0],d=svgDoc(L.w,L.h);labelPage(d,L,lotFs(dc));return d.svg()}
+const isEmpty=L=>!L.q&&!L.ft&&!L.l.some(t=>t.trim());
+function problems(dc){const a=[],e=dc.labels.filter(isEmpty).length,c=dc.labels.filter(L=>!isEmpty(L)&&!L.q&&L.qr!=='none').length;
+ if(e)a.push(e+(e===1?' label is':' labels are')+' empty');if(c)a.push(c+(c===1?' label has':' labels have')+' no code, so no QR');return a}
 function makePdf(dc){const {jsPDF}=window.jspdf;const ori=L=>L.w>=L.h?'landscape':'portrait';const f=dc.labels[0];
  const doc=new jsPDF({orientation:ori(f),unit:'mm',format:[f.w,f.h]});
  const fs=Math.min(...dc.labels.map(L=>{const t=boxes(L).t;return fitFs(doc,L,t[2],t[3])}));
@@ -2794,7 +2815,8 @@ function row(k,v){return v===''||v==null?'':`<tr><td>${k}</td><td><b>${esc(v)}</
 function card(dc,i){const f=dc.labels[0],z=dc.labels[dc.labels.length-1];
  const sizes=[...new Set(dc.labels.map(L=>L.w+' × '+L.h+' mm'))].join(', ');
  const el=document.createElement('div');el.className='card';
- el.innerHTML=`<div class="dn">${esc(dc.name)}</div><table class="kv">
+ const pr=problems(dc);let pv='';try{pv=preview(dc)}catch(e){}
+ el.innerHTML=`<div class="dn">${esc(dc.name)}</div>${pr.length?`<div class="warn">⚠ Check before printing: ${pr.join(', ')}.</div>`:''}${pv?`<div class="pv">${pv}<small>First label</small></div>`:''}<table class="kv">
   ${row('LOT ID',dc.lot)}${row('No. of labels',dc.labels.length+(dc.labels.length===1?' label':' labels'))}
   ${row('Label nos.',dc.labels.length>1?f.q+'  →  '+z.q:f.q)}
   ${row('Label size',sizes+' · QR '+f.qr)}
@@ -2808,9 +2830,10 @@ function card(dc,i){const f=dc.labels[0],z=dc.labels[dc.labels.length-1];
 function show(){const raw=readData();msg('');$('btns').innerHTML='';$('info').innerHTML='';$('info').hidden=false;
  if(!raw){$('info').innerHTML='No data. Open this page from <b>Power Apps → Print</b>.';return}
  D=norm(raw);
+ if(!D&&raw!=='bad'&&(Array.isArray(raw.docs)||Array.isArray(raw.labels))){$('info').innerHTML='<span class="err">No labels were sent. Go back to Power Apps, tick at least one row and tap Print again.</span>';return}
  if(!D){$('info').innerHTML='<span class="err">Data in link is not readable. Go back to Power Apps and tap Print again.</span>';return}
  $('info').hidden=true;D.forEach((dc,i)=>$('btns').appendChild(card(dc,i)));
- if(raw.auto===true){const x=safe(()=>makePdf(D[0]));if(x)download(x)}}
+ if(raw.auto===true&&!D[0].labels.some(isEmpty)){const x=safe(()=>makePdf(D[0]));if(x)download(x)}}
 window.addEventListener('hashchange',show);show();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

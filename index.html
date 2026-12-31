@@ -2843,8 +2843,8 @@ function summary(dc){const f=dc.labels[0],z=dc.labels[dc.labels.length-1];
  return row('How many labels',dc.labels.length)+row('Starting',f.code||f.l[0]||f.q)+row('Ending',z.code||z.l[0]||z.q)}
 function openPdf(get){const w=window.open('','_blank');if(w)w.document.write('<title>Labels</title><p style="font-family:sans-serif">Preparing labels...</p>');
  setTimeout(()=>{const f=safe(()=>makePdf(get()));if(!f){if(w)w.close();return}
-  const u=URL.createObjectURL(f);if(w&&!w.closed){w.location.href=u;msg(made(f)+' \u00b7 Opened in a new tab')}else msg(made(f)+' \u00b7 ');
-  const l=document.createElement('a');l.href=u;l.target='_blank';l.textContent=w?' \u00b7 Not showing? Tap here':'Tap here to open the PDF';$('m').appendChild(l)},50)}
+  const u=URL.createObjectURL(f);if(w&&!w.closed){w.location.href=u;msg(made(f)+' \u00b7 Opened in a new tab')}else msg(made(f));
+  const l=document.createElement('a');l.href=u;l.target='_blank';l.textContent=w?'Not showing? Tap here':'Tap here to open the PDF';l.style.display='block';$('m').appendChild(l)},50)}
 function downloadButton(get){const g=document.createElement('div');g.className='two';
  const add=(text,cls,act)=>{const b=document.createElement('button');b.textContent=text;b.className=cls;
   b.onclick=()=>{const x=safe(()=>makePdf(get()));if(x)act(x)};g.appendChild(b)};

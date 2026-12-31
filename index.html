@@ -2791,7 +2791,9 @@ function docFs(dc){const c=document.createElement('canvas').getContext('2d');
 function preview(L,fs){const cv=textCanvas(L,fs),c=cv.getContext('2d'),b=boxes(L);c.fillStyle='#000';
  if(b.q)qrCells(L.q,...b.q,(x,y,w,h)=>c.fillRect(x*PX,y*PX,w*PX,h*PX));
  cv.style.width=L.w*1.5+'mm';cv.style.maxWidth='100%';return cv}
-function makePdf(dc){const {jsPDF}=window.jspdf;const ori=L=>L.w>=L.h?'landscape':'portrait';const f=dc.labels[0],fs=docFs(dc);
+const MAX=100;
+function makePdf(dc){if(dc.labels.length>MAX)throw new Error('Maximum is '+MAX+' labels');
+ const {jsPDF}=window.jspdf;const ori=L=>L.w>=L.h?'landscape':'portrait';const f=dc.labels[0],fs=docFs(dc);
  const doc=new jsPDF({orientation:ori(f),unit:'mm',format:[f.w,f.h]});
  dc.labels.forEach((L,i)=>{if(i)doc.addPage([L.w,L.h],ori(L));doc.addImage(textCanvas(L,fs),'PNG',0,0,L.w,L.h,undefined,'FAST');
   const b=boxes(L);doc.setFillColor(0,0,0);if(b.q)qrCells(L.q,...b.q,(x,y,w,h)=>doc.rect(x,y,w,h,'F'))});
@@ -2871,6 +2873,8 @@ function show(){const raw=readData();msg('');$('btns').innerHTML='';$('info').in
  if(!raw){$('info').innerHTML='No data. Open this page from <b>Power Apps → Print</b>.';return}
  const bad=()=>{$('info').innerHTML='<span class="err">Data in link is not readable. Go back to Power Apps and tap Print again.</span>'};
  if(raw==='bad')return bad();
+ const total=(Array.isArray(raw.docs)?raw.docs:[raw]).reduce((n,d)=>n+(d&&Array.isArray(d.labels)?d.labels.length:0),0);
+ if(total>MAX){$('info').innerHTML=`<span class="err">Too many labels: ${total}. Maximum is ${MAX} per print. Go back to Power Apps and select fewer.</span>`;return}
  const cards=(Array.isArray(raw.docs)?raw.docs:[raw]).map(d=>{if(!d||!Array.isArray(d.labels)||!d.labels.length)return null;
   if(d.tpl)return TPL[d.tpl]?safe(()=>templateCard(d.tpl,d)):null;
   const n=norm({v:raw.v,w:raw.w,h:raw.h,qr:raw.qr,view:raw.view,docs:[d]});return n?safe(()=>plainCard(n[0])):null}).filter(Boolean);

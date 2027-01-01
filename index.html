@@ -3030,9 +3030,9 @@ function rulesOf(d){const key=String(d.tpl||d.title),b=Object.prototype.hasOwnPr
 function fieldsOf(t){const listed=[...t.on,...t.must,...t.known];
  const all=[...new Set([...(t.order||[...t.on,...t.must]),...t.sent])];
  return all.filter(n=>n!==t.under&&(t.must.includes(n)||t.sent.includes(n))&&(!t.safe||listed.includes(n)))}
-function defaults(t,all){return{tname:'No Template',fit:true,rot:0,unit:'mm',w:50,h:25,size:1,order:all.slice(),pair:all.includes(F.ty)?{[F.fm]:true}:{},on:all.filter(n=>t.must.includes(n)||t.on.includes(n)),rc:true}}
+function defaults(t,all){return{tname:'Default 50 × 25 mm',fit:true,rot:0,unit:'mm',w:50,h:25,size:1,order:all.slice(),pair:all.includes(F.ty)?{[F.fm]:true}:{},on:all.filter(n=>t.must.includes(n)||t.on.includes(n)),rc:true}}
 const num=(v,lo,hi,d)=>{v=+v;return v>=lo&&v<=hi?v:d};
-const STD='No Template',READY={[STD]:{w:50,h:25,rot:0},'Large 100 × 50':{w:100,h:50,rot:0},'Small 40 × 20':{w:40,h:20,rot:0},'Turned 90°':{w:50,h:25,rot:90}};
+const STD='Default 50 × 25 mm',READY={[STD]:{w:50,h:25,rot:0}};
 const ready=(cfg,n)=>({...cfg,...READY[n],unit:'mm',fit:true,custom:READY[n].w!==50||READY[n].h!==25,tname:n});
 const stored=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const templates=key=>(stored('lp4t:'+key)||[]).filter(x=>x&&x.name&&x.cfg);
@@ -3105,9 +3105,9 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   // trying a template is always allowed; the warning says if it does not fit
   const use=n=>{cfg={...of(n),tname:n};fitted=false;note='';render()};
   const step=d=>use(names[(names.indexOf(cfg.tname)+d+names.length)%names.length]);
-  const tn=q('.tname');tn.innerHTML=(changed?'<option value="" disabled hidden>-- Template Not Found --</option>':'')+names.map(n=>`<option value="${esc(n)}"${n===STD?' hidden':''}>${esc(n)}</option>`).join('');tn.value=changed?'':cfg.tname;tn.classList.toggle('nf',changed);tn.onchange=()=>use(tn.value);
+  const tn=q('.tname');tn.innerHTML=(changed?'<option value="" disabled hidden>-- Template Not Found --</option>':'')+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');tn.value=changed?'':cfg.tname;tn.classList.toggle('nf',changed);tn.onchange=()=>use(tn.value);
   const flip=document.createElement('div');flip.className='flip';
-  const arrow=(d,ch,label)=>{const b=document.createElement('button');b.className='arrow';b.textContent=ch;b.title=label;b.setAttribute('aria-label',label);b.disabled=names.length<2;b.onclick=()=>step(d);return b};
+  const arrow=(d,ch,label)=>{const b=document.createElement('button');b.className='arrow';b.textContent=ch;b.title=label;b.setAttribute('aria-label',label);b.disabled=names.length<2;if(b.disabled)b.style.visibility='hidden';b.onclick=()=>step(d);return b};
   flip.append(arrow(-1,'‹','Previous template'),preview(dc.labels[0],docFs(dc)),arrow(1,'›','Next template'));
   q('.sample').replaceChildren(bar,flip);
   bar.querySelector('.fit').onchange=e=>{cfg.fit=e.target.checked;render()};

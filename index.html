@@ -139,9 +139,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #btns .card .tbar .ask .amsg{font-size:12px;color:#92400e}
 #btns .card .opt .r.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 #btns .card .opt .r.acts button.tdel{border-color:#dc2626;color:#b91c1c}
-#btns .card .tbar .ask button:disabled,#btns .card .opt .r button.tadd:disabled{opacity:.4;cursor:default}
+#btns .card .tbar .ask button:disabled{opacity:.4;cursor:default}
 #btns .card .tbar select.nf{font-style:italic}
 #btns .card .tbar select.tname,#btns .card .tbar select.tname option{font-weight:400}
+#btns .card .opt .r.acts button.save:disabled{opacity:.4;cursor:default}
 .card .opt .more{display:none}.card .opt.open .more{display:block}
 .card .opt .r.top{border-top:0;margin-top:0;padding-top:0;border-bottom:0}.card .opt.open .r.top{border-bottom:1px solid #f1f2f1;padding-bottom:6px}
 .card .opt button.rot{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--acc);background:#e8f1ea;color:var(--acc);font-size:20px;line-height:1}
@@ -3030,16 +3031,17 @@ function rulesOf(d){const key=String(d.tpl||d.title),b=Object.prototype.hasOwnPr
 function fieldsOf(t){const listed=[...t.on,...t.must,...t.known];
  const all=[...new Set([...(t.order||[...t.on,...t.must]),...t.sent])];
  return all.filter(n=>n!==t.under&&(t.must.includes(n)||t.sent.includes(n))&&(!t.safe||listed.includes(n)))}
-function defaults(t,all){return{tname:'Default 50 × 25 mm',fit:true,rot:0,unit:'mm',w:50,h:25,size:1,order:all.slice(),pair:all.includes(F.ty)?{[F.fm]:true}:{},on:all.filter(n=>t.must.includes(n)||t.on.includes(n)),rc:true}}
+function defaults(t,all){return{tname:t.std,fit:true,rot:0,unit:'mm',w:READY[t.std].w,h:READY[t.std].h,size:1,order:all.slice(),pair:all.includes(F.ty)?{[F.fm]:true}:{},on:all.filter(n=>t.must.includes(n)||t.on.includes(n)),rc:true}}
 const num=(v,lo,hi,d)=>{v=+v;return v>=lo&&v<=hi?v:d};
-const STD='Default 50 × 25 mm',READY={[STD]:{w:50,h:25,rot:0}};
-const ready=(cfg,n)=>({...cfg,...READY[n],unit:'mm',fit:true,custom:READY[n].w!==50||READY[n].h!==25,tname:n});
+// built in: the list being printed picks one (a stock list: Stocks, else Samples). OLD: earlier built-in names
+const READY={Samples:{w:75,h:50,rot:0},Stocks:{w:100,h:75,rot:0}},OLD=['Default 50 × 25 mm','Standard','No Template'];
+const ready=(cfg,n)=>({...cfg,...READY[n],unit:'mm',fit:true,custom:false,tname:n});
 const stored=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const templates=key=>(stored('lp4t:'+key)||[]).filter(x=>x&&x.name&&x.cfg);
-function load(key,t,all){return adopt(stored('lp4:'+key),t,all)}
+function load(key,t,all){const v=stored('lp4:'+key);return adopt(v&&OLD.includes(v.tname)?null:v,t,all)}
 function adopt(v,t,all){const d=defaults(t,all);
  if(!v)return d;v={...v};v.order=both(v.order||[]);v.on=both(v.on||[]);const order=(v.order||[]).filter(n=>all.includes(n));all.forEach(n=>{if(!order.includes(n))order.push(n)});
- return{fit:v.fit!==false,rot:angle(v.rot),unit:UNIT[v.unit]?v.unit:'mm',w:num(v.w,WMIN,MMAX,50),h:num(v.h,HMIN,MMAX,25),size:num(v.size,0.7,1.3,1),order,on:order.filter(n=>(v.on||[]).includes(n)||t.must.includes(n)),st:v.st||{},pair:v.pair||d.pair,tname:String(v.tname||STD)}}
+ return{fit:v.fit!==false,rot:angle(v.rot),unit:UNIT[v.unit]?v.unit:'mm',w:num(v.w,WMIN,MMAX,d.w),h:num(v.h,HMIN,MMAX,d.h),size:num(v.size,0.7,1.3,1),order,on:order.filter(n=>(v.on||[]).includes(n)||t.must.includes(n)),st:v.st||{},pair:v.pair||d.pair,tname:String(v.tname||t.std)}}
 const kg=v=>/^\s*\d+(\.\d+)?\s*$/.test(String(v))?String(v).trim()+' kg':String(v);
 // per line: Bold on/off and Small / Regular / Large. The code's "Large" is its usual size.
 const CODE='#code',ZOOM={S:0.8,R:1,L:1.25},CZOOM={S:0.65,R:0.8,L:1};
@@ -3084,7 +3086,7 @@ function fitTitle(box){const t=box.querySelector('b');if(!t||!t.clientWidth)retu
  while(t.scrollWidth>t.clientWidth&&px>11){px-=0.25;t.style.fontSize=px+'px'}
  if(t.scrollWidth>t.clientWidth)t.style.whiteSpace='normal'}
 addEventListener('resize',()=>document.querySelectorAll('#btns .warn').forEach(fitTitle));
-function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load(key,t,all),dc;
+function templateCard(key,doc){const t={...rulesOf(doc),std:/stock/i.test(key)?'Stocks':'Samples'},all=fieldsOf(t);let cfg=load(key,t,all),dc;
  const el=document.createElement('div');el.className='card';
  el.innerHTML=`<div class="head"><div class="dn">${esc(t.title)} | ${esc(doc.date||today())}</div><button class="gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button></div><div class="tbar"><label>Template <select class="tname"></select></label><div class="ask" hidden><span>Name it to save it.</span><input type="text" class="aname" maxlength="30" placeholder="Template name" aria-label="New template name"><button class="asave">Save as template</button><span class="amsg"></span></div></div><div class="sample"></div><div class="opt"></div>
   <div class="warn err"></div><table class="kv"></table>`;
@@ -3094,8 +3096,8 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   if(!ok&&fitted&&last!==null&&last!==now){cfg=JSON.parse(last);now=last;dc=build(t,doc,cfg);ok=true;note='Not changed: the label is full. Untick a field or choose a bigger size.'}
   fitted=ok;if(last!==null&&last!==now){past.push(last);next.length=0}last=now;
   const bar=document.createElement('div');bar.className='pbar';
-  bar.innerHTML=`<label><input type="checkbox" class="fit" ${cfg.fit!==false?'checked':''}> Auto adjust</label><button class="def" title="Back to 50 × 25 mm, 0°, auto adjust on">Default size</button><button class="rot" title="Turn 90° clockwise" aria-label="Turn 90 degrees clockwise">↻ Rotate</button><button class="undo" ${past.length?'':'disabled'}>Undo</button><button class="redo" ${next.length?'':'disabled'}>Redo</button>`;
-    const list=templates(key).filter(x=>!READY[x.name]),names=[...Object.keys(READY),...list.map(x=>x.name)];if(!names.includes(cfg.tname))cfg.tname=STD;
+  bar.innerHTML=`<label><input type="checkbox" class="fit" ${cfg.fit!==false?'checked':''}> Auto adjust</label><button class="def" title="Back to ${READY[t.std].w} × ${READY[t.std].h} mm, 0°, auto adjust on">Default size</button><button class="rot" title="Turn 90° clockwise" aria-label="Turn 90 degrees clockwise">↻ Rotate</button><button class="undo" ${past.length?'':'disabled'}>Undo</button><button class="redo" ${next.length?'':'disabled'}>Redo</button>`;
+    const list=templates(key).filter(x=>!READY[x.name]),names=[...Object.keys(READY),...list.map(x=>x.name)];if(!names.includes(cfg.tname))cfg.tname=t.std;
   const of=n=>READY[n]?ready(cfg,n):adopt((list.find(x=>x.name===n)||{}).cfg,t,all);
   // if these settings are already a template, the dropdown moves to it; if not, ask to save one
   const mine=list.map(x=>x.name).filter(n=>sizeOf(cfg)===sizeOf(of(n))&&fmt(cfg)===fmt(of(n))),bySize=Object.keys(READY).filter(n=>sizeOf(cfg)===sizeOf(of(n)));
@@ -3105,7 +3107,7 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   // trying a template is always allowed; the warning says if it does not fit
   const use=n=>{cfg={...of(n),tname:n};fitted=false;note='';render()};
   const step=d=>use(names[(names.indexOf(cfg.tname)+d+names.length)%names.length]);
-  const tn=q('.tname');tn.innerHTML=(changed?'<option value="" disabled hidden>-- Template Not Found --</option>':'')+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');tn.value=changed?'':cfg.tname;tn.classList.toggle('nf',changed);tn.onchange=()=>use(tn.value);
+  const tn=q('.tname');tn.innerHTML=(changed?'<option value="" disabled hidden>-- Template Not Found --</option>':'')+names.map(n=>{const c=of(n);return`<option value="${esc(n)}">${esc(n)} ${inU(c.w,c.unit)}${esc(c.unit)} x ${inU(c.h,c.unit)}${esc(c.unit)}</option>`}).join('');tn.value=changed?'':cfg.tname;tn.classList.toggle('nf',changed);tn.onchange=()=>use(tn.value);
   const flip=document.createElement('div');flip.className='flip';
   const arrow=(d,ch,label)=>{const b=document.createElement('button');b.className='arrow';b.textContent=ch;b.title=label;b.setAttribute('aria-label',label);b.disabled=names.length<2;if(b.disabled)b.style.visibility='hidden';b.onclick=()=>step(d);return b};
   flip.append(arrow(-1,'‹','Previous template'),preview(dc.labels[0],docFs(dc)),arrow(1,'›','Next template'));
@@ -3113,7 +3115,7 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   bar.querySelector('.fit').onchange=e=>{cfg.fit=e.target.checked;render()};
   // Default: size, angle and auto adjust back to the start. Columns are left as picked
   bar.querySelector('.rot').onclick=()=>{cfg.rot=(Math.floor(cfg.rot/90)*90+90)%360;render()};
-  bar.querySelector('.def').onclick=()=>{cfg={...cfg,w:50,h:25,unit:'mm',custom:false,rot:0,fit:true};render()};
+  bar.querySelector('.def').onclick=()=>{cfg={...cfg,w:READY[t.std].w,h:READY[t.std].h,unit:'mm',custom:false,rot:0,fit:true};render()};
   bar.querySelector('.undo').onclick=()=>{if(!past.length)return;next.push(last);last=past.pop();cfg=JSON.parse(last);render()};
   bar.querySelector('.redo').onclick=()=>{if(!next.length)return;past.push(last);last=next.pop();cfg=JSON.parse(last);render()};
   const need=[...t.must,...(t.under?[t.under]:[])];
@@ -3127,9 +3129,9 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   const picked=pick.filter(n=>cfg.on.includes(n)).length;
   const lines=groups(cfg,shown,q2),num=n=>{const i=lines.findIndex(g=>g.includes(n));return lines[i].length>1?(i+2)+'.'+(lines[i].indexOf(n)+1):String(i+2)};
   const lineRow=(key,label,no)=>{const v=look(cfg,key);return `<div class="r line">${no}<span class="nm">${esc(label)}</span><span class="bc"><input type="checkbox" data-bold="${esc(key)}" aria-label="Bold ${esc(label)}" ${v.b?'checked':''}></span><select class="zc" data-size="${esc(key)}" aria-label="Text size of ${esc(label)}">${[['S','Small'],['R','Regular'],['L','Large']].map(([k,x])=>`<option value="${k}" ${v.z===k?'selected':''}>${x}</option>`).join('')}</select></div>`};
-  const custom=!!cfg.custom||cfg.w!==50||cfg.h!==25;
+  const built=Object.keys(READY).find(n=>READY[n].w===cfg.w&&READY[n].h===cfg.h),rs=built||t.std,custom=!!cfg.custom||!built;
   o.innerHTML=''
-   +`<div class="r top"><label class="fld grow">Size<select class="sz"><option value="d">W 50 × H 25 mm (default)</option><option value="c">Custom</option></select></label>${custom?`<label class="fld">Width (W)<input type="number" class="w" step="any" value="${inU(cfg.w,cfg.unit)}" aria-label="Width"></label><label class="fld">Height (H)<input type="number" class="h" step="any" value="${inU(cfg.h,cfg.unit)}" aria-label="Height"></label><label class="fld">Unit<select class="un" aria-label="Unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">inch</option></select></label>`:''}<label class="fld">Angle °<input type="number" class="deg" step="1" value="${cfg.rot}" aria-label="Angle in degrees"></label></div>`
+   +`<div class="r top"><label class="fld grow">Size<select class="sz"><option value="d">W ${READY[rs].w} × H ${READY[rs].h} mm (${rs})</option><option value="c">Custom</option></select></label>${custom?`<label class="fld">Width (W)<input type="number" class="w" step="any" value="${inU(cfg.w,cfg.unit)}" aria-label="Width"></label><label class="fld">Height (H)<input type="number" class="h" step="any" value="${inU(cfg.h,cfg.unit)}" aria-label="Height"></label><label class="fld">Unit<select class="un" aria-label="Unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">inch</option></select></label>`:''}<label class="fld">Angle °<input type="number" class="deg" step="1" value="${cfg.rot}" aria-label="Angle in degrees"></label></div>`
    +'<div class="more">'
    +(note?`<div class="full">${esc(note)}</div>`:'')
    +(pick.length?`<details class="dd"${ddOpen?' open':''}><summary>Add columns <span>${picked} selected</span></summary><div class="list">`
@@ -3140,8 +3142,7 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
    +(q2?lineRow(F.qty,'Qty: '+kg((doc.labels[0].f||{})[F.qty]||''),`<span class="no">${num(F.qty)}</span>`):'')
    +shown.map((n,i)=>lineRow(n,n,`<input type="text" inputmode="decimal" class="no pos" data-pos="${i}" value="${num(n)}" aria-label="Line of ${esc(n)}" title="3 = own line, 3.1 / 3.2 = two on line 3" ${lines.flat().length>1?'':'disabled'}>`)).join('')
    +(t.under?`<div class="fixed">${esc(t.who)} always prints under the QR.</div>`:'')
-   +`<div class="r tsave"><input type="text" class="tnew" maxlength="30" placeholder="Template name" aria-label="Template name"></div>`
-   +`<div class="r acts"><button class="save">Set as default</button><button class="tadd">Save as template</button><button class="reset">Reset</button>${!READY[cfg.tname]&&!changed?'<button class="tdel">Delete template</button>':''}<span class="tag said"></span></div>`
+   +`<div class="r acts"><button class="save">Set as default</button><button class="reset">Reset</button>${!READY[cfg.tname]&&!changed?'<button class="tdel">Delete template</button>':''}<span class="tag said"></span></div>`
    +'</div>';
   
   note='';
@@ -3149,7 +3150,7 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   const find=o.querySelector('.find');
   if(find)find.oninput=()=>{const v=find.value.toLowerCase();o.querySelectorAll('.it').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(v))};
   const sz=o.querySelector('.sz');sz.value=custom?'c':'d';
-  sz.onchange=()=>{if(sz.value==='c')cfg.custom=true;else{cfg.custom=false;cfg.w=50;cfg.h=25;cfg.rot=0;cfg.fit=true}render()};
+  sz.onchange=()=>{if(sz.value==='c')cfg.custom=true;else{cfg.custom=false;cfg.w=READY[rs].w;cfg.h=READY[rs].h;cfg.rot=0;cfg.fit=true}render()};
   if(custom){const un=o.querySelector('.un');un.value=cfg.unit;un.onchange=()=>{cfg.custom=true;cfg.unit=un.value;render()};
    const take=(cls,key,lo)=>o.querySelector(cls).onchange=e=>{cfg.custom=true;cfg[key]=clampMm(+e.target.value*UNIT[cfg.unit],lo,cfg[key]);render()};
    take('.w','w',WMIN);take('.h','h',HMIN)}
@@ -3164,20 +3165,20 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   const set=(key,p)=>{cfg.st={...cfg.st,[key]:{...look(cfg,key),...p}};render()};
   o.querySelectorAll('[data-bold]').forEach(x=>x.onchange=()=>set(x.dataset.bold,{b:x.checked}));
   o.querySelectorAll('[data-size]').forEach(x=>x.onchange=()=>set(x.dataset.size,{z:x.value}));
-  const say=m=>o.querySelector('.said').textContent=m,keep=v=>{try{localStorage.setItem('lp4t:'+key,JSON.stringify(v));return true}catch(e){say('Could not save');return false}};
-  const add=o.querySelector('.tadd'),del=o.querySelector('.tdel');let sure='';
-  add.onclick=()=>{const name=o.querySelector('.tnew').value.trim(),list=templates(key),at=list.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
+  const inp=q('.aname'),msgEl=q('.amsg'),abtn=q('.asave'),del=o.querySelector('.tdel');let sure='';
+  const say=m=>msgEl.textContent=m,keep=v=>{try{localStorage.setItem('lp4t:'+key,JSON.stringify(v));return true}catch(e){say('Could not save');return false}};
+  inp.oninput=()=>{say('');abtn.disabled=!inp.value.trim()};inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim())abtn.click()};
+  abtn.disabled=!inp.value.trim();say('');
+  abtn.onclick=()=>{const name=inp.value.trim(),list=templates(key),at=list.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
    if(!name)return say('Type a name first');if(Object.keys(READY).some(n=>n.toLowerCase()===name.toLowerCase()))return say('That name is built in. Use another name');
    if(at>=0&&sure!==name){sure=name;return say('That name exists. Press again to replace it')}
-   const item={name,cfg:{...cfg,tname:name}};if(at>=0)list[at]=item;else list.push(item);if(keep(list)){cfg.tname=name;render()}};
+   const item={name,cfg:{...cfg,tname:name}};if(at>=0)list[at]=item;else list.push(item);if(keep(list)){inp.value='';cfg.tname=name;render()}};
   if(del)del.onclick=()=>{if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Press again to delete';return}
    if(keep(templates(key).filter(x=>x.name!==cfg.tname))){cfg={...defaults(t,all)};fitted=false;render()}};
-  const inp=q('.aname'),msgEl=q('.amsg');
-  const named=()=>{q('.asave').disabled=!inp.value.trim();o.querySelector('.tadd').disabled=!o.querySelector('.tnew').value.trim()};
-  inp.oninput=o.querySelector('.tnew').oninput=()=>{msgEl.textContent='';named()};inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim())q('.asave').click()};
-  q('.asave').onclick=()=>{o.querySelector('.tnew').value=inp.value;add.onclick();const m=(o.querySelector('.said')||{}).textContent||'';msgEl.textContent=m;if(!m){inp.value='';q('.asave').disabled=true}};
-  named();
-  o.querySelector('.save').onclick=()=>{let m='Saved on this device';try{localStorage.setItem('lp4:'+key,JSON.stringify(cfg))}catch(e){m='Could not save'}o.querySelector('.said').textContent=m};
+  // set as default follows the dropdown: needs a template that is not the default already
+  const d=load(key,t,all),save=o.querySelector('.save'),isDef=!changed&&(names.includes(d.tname)?d.tname:t.std)===cfg.tname&&sizeOf(d)===sizeOf(cfg)&&fmt(d)===fmt(cfg);
+  save.disabled=changed||isDef;save.title=changed?'Save it as a template first':isDef?'Already the default':'';
+  save.onclick=()=>{let m='Saved on this device';try{localStorage.setItem('lp4:'+key,JSON.stringify(cfg));save.disabled=true;save.title='Already the default'}catch(e){m='Could not save'}o.querySelector('.said').textContent=m};
   o.querySelector('.reset').onclick=()=>{try{localStorage.removeItem('lp4:'+key)}catch(e){}cfg=defaults(t,all);render()};
  }
  render();el.append(downloadButton(()=>dc));

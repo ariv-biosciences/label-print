@@ -10,11 +10,11 @@
 .wrap{max-width:520px;margin:0 auto;padding:14px}
 h1{font-size:20px;margin:4px 0}.sub{color:var(--muted);font-size:13px}
 .card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin:10px 0;font-size:15px;line-height:1.5;word-break:break-word}
-button{font-family:inherit;width:100%;font-size:18px;font-weight:700;padding:14px;border:none;border-radius:12px;background:var(--acc);color:#fff;margin-top:10px}
+button{font-family:inherit;width:100%;font-size:18px;font-weight:600;padding:14px;border:none;border-radius:12px;background:var(--acc);color:#fff;margin-top:10px}
 button.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
 .msg{font-size:14px;color:var(--muted);margin-top:10px;min-height:20px}
 .err{color:#a33;font-weight:600}
-.dn{font-weight:700;font-size:16px;margin-bottom:6px}.kv{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:4px}
+.dn{font-weight:600;font-size:16px;margin-bottom:6px}.kv{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:4px}
 .kv td{padding:3px 0;border-bottom:1px solid #eee;vertical-align:top}.kv td:first-child{color:var(--muted);width:42%}
 .two{display:flex;gap:8px}.two button{margin-top:8px;font-size:15px;padding:12px 6px}
 .sample{margin:6px 0 4px}.dim{display:grid;grid-template-columns:auto auto;justify-content:center;gap:5px}.dw,.dh{font-size:12px;line-height:1.3;color:#555;text-align:center;border:0 solid #888}.dw{border-top-width:1px;padding-top:2px}.dh{border-left-width:1px;padding-left:3px;writing-mode:vertical-rl}.sample canvas{display:block;margin:0 auto;width:50mm;height:auto;background:#fff;outline:1px solid #bbb}
@@ -43,7 +43,7 @@ h1{font-size:19px;letter-spacing:-.2px;margin:0 2px 12px}
 .sample canvas{outline:0;border-radius:3px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
 .card .kv{display:table;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0;text-align:center}
 .card .kv th{background:var(--soft);font-size:12px;font-weight:600;color:var(--muted);padding:7px 6px;border-bottom:1px solid var(--line)}
-.card .kv td,.card .kv td:first-child{width:auto;border:0;padding:9px 6px;font-size:15px;font-weight:700;color:#1d1d1d}
+.card .kv td,.card .kv td:first-child{width:auto;border:0;padding:9px 6px;font-size:15px;font-weight:600;color:#1d1d1d}
 .card .kv th+th,.card .kv td+td{border-left:1px solid var(--line)}
 .two{gap:10px;margin-top:14px}
 .two button{flex:1 1 0;min-height:46px;border-radius:12px;font-weight:600}
@@ -101,6 +101,47 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #btns .card .opt .tsave{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:12px;border-top:1px solid #d1d5db}
 #btns .card .opt .tsave input{flex:1 1 150px;min-width:0;height:38px;margin:0;padding:0 10px}
 #btns .card .opt .tsave button{width:auto;margin:0}
+/* one header row, one spacing, one button style */
+#btns .card .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+#btns .card .head .dn{margin:0;min-width:0}
+#btns .card .head .gear{flex:none;width:40px;height:40px;margin:0;padding:0}
+#btns .card .tbar{margin:0 0 14px}
+#btns .card .tbar label{gap:10px}
+#btns .card .sample .pbar{gap:8px;margin:0 0 14px}
+#btns .card .sample .pbar button{height:34px;width:auto;margin:0;padding:0 12px;border-radius:8px;font-size:13px;line-height:1;white-space:nowrap}
+#btns .card .opt .r button,#btns .card .opt .tsave button{height:38px;width:auto;margin:0;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;border:1px solid var(--acc);background:#fff;color:var(--acc)}
+#btns .card .opt .r button.save{background:var(--acc);color:#fff}
+#btns .card .opt .r button.reset{border-color:#9ca3af;color:#374151}
+#btns .card .opt .tsave button.tdel{border-color:#dc2626;color:#b91c1c}
+#btns .card .opt .tsave input{border:1px solid #cbd5e1;border-radius:10px;font-size:14px}
+#btns .card .sample .flip{align-items:stretch}
+#btns .card .sample .flip .dim{margin:auto}
+#btns .card .sample .flip button.arrow{width:34px;height:auto;min-height:96px;align-self:stretch;border-radius:8px;font-size:24px}
+#btns .card .sample .flip button.arrow:hover:not(:disabled){background:var(--acc);color:#fff}
+#btns .card .sample .flip button.arrow{width:28px;border:0;background:#dcebe1}
+#btns .card .sample .flip button.arrow:first-child{border-radius:16px 0 0 16px}
+#btns .card .sample .flip button.arrow:last-child{border-radius:0 16px 16px 0}
+#btns .card .sample .flip button.arrow{width:18px;height:52px;min-height:52px;align-self:center;font-size:18px;padding:0}
+#btns .card .sample .flip button.arrow:first-child{border-radius:10px 0 0 10px}
+#btns .card .sample .flip button.arrow:last-child{border-radius:0 10px 10px 0}
+#btns .card .sample .flip button.arrow{background:var(--acc);color:#fff;opacity:.5}
+#btns .card .sample .flip button.arrow:hover:not(:disabled),#btns .card .sample .flip button.arrow:focus-visible{background:var(--acc);color:#fff;opacity:1}
+#btns .card .tbar{order:2;margin:14px 0 0}
+#btns .card .warn.err{font-weight:400}
+#btns .card .warn.err>b{display:block;overflow:hidden;font-weight:600;line-height:1.4;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #fcd34d}
+#btns .card .warn.err div{font-weight:400;font-size:13px;line-height:1.7}
+#btns .card .warn.err div>b{font-weight:600}
+#btns .card .tbar .ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;background:#f3f8f5;font-size:13px}
+#btns .card .tbar .ask[hidden]{display:none}
+#btns .card .tbar .ask>span:first-child{flex:1 0 100%;font-weight:600;color:var(--acc)}
+#btns .card .tbar .ask input{flex:1 1 150px;min-width:0;height:36px;margin:0;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box}
+#btns .card .tbar .ask button{width:auto;height:36px;margin:0;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;background:var(--acc);color:#fff;border:1px solid var(--acc);cursor:pointer}
+#btns .card .tbar .ask .amsg{font-size:12px;color:#92400e}
+#btns .card .opt .r.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#btns .card .opt .r.acts button.tdel{border-color:#dc2626;color:#b91c1c}
+#btns .card .tbar .ask button:disabled,#btns .card .opt .r button.tadd:disabled{opacity:.4;cursor:default}
+#btns .card .tbar select.nf{font-style:italic}
+#btns .card .tbar select.tname,#btns .card .tbar select.tname option{font-weight:400}
 .card .opt .more{display:none}.card .opt.open .more{display:block}
 .card .opt .r.top{border-top:0;margin-top:0;padding-top:0;border-bottom:0}.card .opt.open .r.top{border-bottom:1px solid #f1f2f1;padding-bottom:6px}
 .card .opt button.rot{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--acc);background:#e8f1ea;color:var(--acc);font-size:20px;line-height:1}
@@ -126,6 +167,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .opt .dd input[type=checkbox]::after{content:none}
 .opt .dd .find{width:100%;box-sizing:border-box;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;margin:4px 0}
 .opt .ttl{font-size:13px;color:#6b7280;padding:10px 0 2px}.opt .r .no{width:18px;color:#6b7280}.opt .r .nm{flex:1}#btns .card .two{order:5;margin-top:10px}
+/* one font, two weights */
+body,body *{font-family:"Segoe UI",system-ui,Arial,sans-serif!important}
+b,strong,th,h1,h2,h3{font-weight:600}
 </style></head><body><div class="wrap">
 <h1>Label Printer v4.0</h1>
 <div id="info" class="card">Waiting for data from Power Apps…</div>
@@ -2863,7 +2907,7 @@ const PT=2.835,PX=600/25.4,FONT='"Segoe UI",system-ui,Arial,sans-serif';
 // line styles: n=normal, b=bold, s=small, B=big bold. Default: first line bold, rest normal.
 const LH=1.25,K={n:1,b:1,s:0.6,B:2,C:2};
 function sty(L){return L.l.map((_,i)=>{const v=L.s&&L.s[i];return K[v]?v:(L.s?'n':(i===0?'b':'n'))})}
-function setFont(c,v,pt){c.font=(v==='b'||v==='B'?'600 ':'300 ')+(pt/PT*PX)+'px '+FONT}
+function setFont(c,v,pt){c.font=(v==='b'||v==='B'?'600 ':'400 ')+(pt/PT*PX)+'px '+FONT}
 function width(c,t,v,pt){setFont(c,v,pt);return c.measureText(t).width/PX}
 // one value broken to the width: at " - " first, then between words
 function wrapOne(c,t,k,f,bw){const fits=x=>width(c,x,k,f)<=bw,out=[];if(fits(t))return[t];
@@ -2986,9 +3030,10 @@ function rulesOf(d){const key=String(d.tpl||d.title),b=Object.prototype.hasOwnPr
 function fieldsOf(t){const listed=[...t.on,...t.must,...t.known];
  const all=[...new Set([...(t.order||[...t.on,...t.must]),...t.sent])];
  return all.filter(n=>n!==t.under&&(t.must.includes(n)||t.sent.includes(n))&&(!t.safe||listed.includes(n)))}
-function defaults(t,all){return{tname:'Standard',fit:true,rot:0,unit:'mm',w:50,h:25,size:1,order:all.slice(),pair:all.includes(F.ty)?{[F.fm]:true}:{},on:all.filter(n=>t.must.includes(n)||t.on.includes(n)),rc:true}}
+function defaults(t,all){return{tname:'No Template',fit:true,rot:0,unit:'mm',w:50,h:25,size:1,order:all.slice(),pair:all.includes(F.ty)?{[F.fm]:true}:{},on:all.filter(n=>t.must.includes(n)||t.on.includes(n)),rc:true}}
 const num=(v,lo,hi,d)=>{v=+v;return v>=lo&&v<=hi?v:d};
-const STD='Standard';
+const STD='No Template',READY={[STD]:{w:50,h:25,rot:0},'Large 100 × 50':{w:100,h:50,rot:0},'Small 40 × 20':{w:40,h:20,rot:0},'Turned 90°':{w:50,h:25,rot:90}};
+const ready=(cfg,n)=>({...cfg,...READY[n],unit:'mm',fit:true,custom:READY[n].w!==50||READY[n].h!==25,tname:n});
 const stored=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const templates=key=>(stored('lp4t:'+key)||[]).filter(x=>x&&x.name&&x.cfg);
 function load(key,t,all){return adopt(stored('lp4:'+key),t,all)}
@@ -3010,7 +3055,8 @@ function place(g,name,typed,qty){const p=String(typed).replace(',','.').trim().s
  else if(half&&target&&!target.length)return null;
  else rest.splice(Math.max(fixed,Math.min(rest.length,line-2)),0,[name]);
  return rest}
-const same=(a,b)=>{const k=c=>JSON.stringify([c.w,c.h,c.unit,c.rot,c.fit!==false,c.order,[...c.on].sort(),[CODE,...c.order].map(n=>look(c,n)),Object.keys(c.pair||{}).filter(n=>c.pair[n]).sort()]);return k(a)===k(b)};
+const sizeOf=c=>JSON.stringify([c.w,c.h,c.rot%360,(c.w===50&&c.h===25&&!c.rot)||c.fit!==false]);
+const fmt=c=>JSON.stringify([c.order,[...c.on].sort(),[CODE,...c.order].map(n=>look(c,n)),Object.keys(c.pair||{}).filter(n=>c.pair[n]).sort()]);
 function build(t,doc,cfg){const date=doc.date||today();
  return{view:t.safe?'rnd':'src',name:(t.title+' '+date).replace(/[\\/:*?"<>|#%&]+/g,'_'),
   labels:doc.labels.map(L=>{const f=L.f||{},code=String(L.code||L.q||'');
@@ -3034,9 +3080,13 @@ function downloadButton(get){const g=document.createElement('div');g.className='
   b.onclick=()=>{const x=safe(()=>makePdf(get()));if(x)act(x)};g.appendChild(b)};
  add('\u2197 Open Label PDF','',null);g.firstChild.onclick=()=>openPdf(get);add('\u2b07 Download Label PDF','sec',download);return g}
 document.addEventListener('click',e=>{document.querySelectorAll('.dd[open]').forEach(d=>{if(e.target.isConnected&&!d.contains(e.target))d.open=false})});
+function fitTitle(box){const t=box.querySelector('b');if(!t||!t.clientWidth)return;t.style.whiteSpace='nowrap';let px=14;t.style.fontSize=px+'px';
+ while(t.scrollWidth>t.clientWidth&&px>11){px-=0.25;t.style.fontSize=px+'px'}
+ if(t.scrollWidth>t.clientWidth)t.style.whiteSpace='normal'}
+addEventListener('resize',()=>document.querySelectorAll('#btns .warn').forEach(fitTitle));
 function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load(key,t,all),dc;
  const el=document.createElement('div');el.className='card';
- el.innerHTML=`<div class="head"><div class="dn">${esc(t.title)} | ${esc(doc.date||today())}</div><button class="gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button></div><div class="tbar"><label>Template <select class="tname"></select></label></div><div class="sample"></div><div class="opt"></div>
+ el.innerHTML=`<div class="head"><div class="dn">${esc(t.title)} | ${esc(doc.date||today())}</div><button class="gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button></div><div class="tbar"><label>Template <select class="tname"></select></label><div class="ask" hidden><span>Name it to save it.</span><input type="text" class="aname" maxlength="30" placeholder="Template name" aria-label="New template name"><button class="asave">Save as template</button><span class="amsg"></span></div></div><div class="sample"></div><div class="opt"></div>
   <div class="warn err"></div><table class="kv"></table>`;
  const q=c=>el.querySelector(c);
  const past=[],next=[];let last=null,fitted=false,note='';
@@ -3044,13 +3094,18 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   if(!ok&&fitted&&last!==null&&last!==now){cfg=JSON.parse(last);now=last;dc=build(t,doc,cfg);ok=true;note='Not changed: the label is full. Untick a field or choose a bigger size.'}
   fitted=ok;if(last!==null&&last!==now){past.push(last);next.length=0}last=now;
   const bar=document.createElement('div');bar.className='pbar';
-  bar.innerHTML=`<label><input type="checkbox" class="fit" ${cfg.fit!==false?'checked':''}> Auto adjust</label><button class="def">Default</button><button class="rot" title="Turn 90° clockwise" aria-label="Turn 90 degrees clockwise">↻</button><button class="undo" ${past.length?'':'disabled'}>Undo</button><button class="redo" ${next.length?'':'disabled'}>Redo</button>`;
-    const list=templates(key),names=[STD,...list.map(x=>x.name)];if(!names.includes(cfg.tname))cfg.tname=STD;
-  const of=n=>n===STD?defaults(t,all):adopt((list.find(x=>x.name===n)||{}).cfg,t,all),changed=!same(cfg,of(cfg.tname));
+  bar.innerHTML=`<label><input type="checkbox" class="fit" ${cfg.fit!==false?'checked':''}> Auto adjust</label><button class="def" title="Back to 50 × 25 mm, 0°, auto adjust on">Default size</button><button class="rot" title="Turn 90° clockwise" aria-label="Turn 90 degrees clockwise">↻ Rotate</button><button class="undo" ${past.length?'':'disabled'}>Undo</button><button class="redo" ${next.length?'':'disabled'}>Redo</button>`;
+    const list=templates(key).filter(x=>!READY[x.name]),names=[...Object.keys(READY),...list.map(x=>x.name)];if(!names.includes(cfg.tname))cfg.tname=STD;
+  const of=n=>READY[n]?ready(cfg,n):adopt((list.find(x=>x.name===n)||{}).cfg,t,all);
+  // if these settings are already a template, the dropdown moves to it; if not, ask to save one
+  const mine=list.map(x=>x.name).filter(n=>sizeOf(cfg)===sizeOf(of(n))&&fmt(cfg)===fmt(of(n))),bySize=Object.keys(READY).filter(n=>sizeOf(cfg)===sizeOf(of(n)));
+  if(!mine.includes(cfg.tname)&&!bySize.includes(cfg.tname)&&(mine[0]||bySize[0])){cfg.tname=mine[0]||bySize[0];last=JSON.stringify(cfg)}
+  const changed=!mine.length&&!(bySize.length&&fmt(cfg)===fmt(defaults(t,all)));
+  q('.ask').hidden=!changed;
   // trying a template is always allowed; the warning says if it does not fit
   const use=n=>{cfg={...of(n),tname:n};fitted=false;note='';render()};
   const step=d=>use(names[(names.indexOf(cfg.tname)+d+names.length)%names.length]);
-  const tn=q('.tname');tn.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}${n===cfg.tname&&changed?' (changed)':''}</option>`).join('');tn.value=cfg.tname;tn.onchange=()=>use(tn.value);
+  const tn=q('.tname');tn.innerHTML=(changed?'<option value="" disabled hidden>-- Template Not Found --</option>':'')+names.map(n=>`<option value="${esc(n)}"${n===STD?' hidden':''}>${esc(n)}</option>`).join('');tn.value=changed?'':cfg.tname;tn.classList.toggle('nf',changed);tn.onchange=()=>use(tn.value);
   const flip=document.createElement('div');flip.className='flip';
   const arrow=(d,ch,label)=>{const b=document.createElement('button');b.className='arrow';b.textContent=ch;b.title=label;b.setAttribute('aria-label',label);b.disabled=names.length<2;b.onclick=()=>step(d);return b};
   flip.append(arrow(-1,'‹','Previous template'),preview(dc.labels[0],docFs(dc)),arrow(1,'›','Next template'));
@@ -3065,7 +3120,7 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   const gaps=need.map(n=>[n,doc.labels.filter(L=>blank((L.f||{})[n])).map(L=>L.code||L.q)]).filter(g=>g[1].length);
   q('.warn').innerHTML=gaps.length?'<b>⚠ Below labels may have incomplete data (missing from '+esc(doc.source||t.title.replace(/ Labels?$/i,''))+')</b>'+gaps.map(([n,c])=>`<div>${esc(n)} is missing: ${c.slice(0,15).map(esc).join(', ')}${c.length>15?' and '+(c.length-15)+' more':''}</div>`).join(''):'';
   if(!ok)q('.warn').innerHTML+='<div><b>⚠ Too much for this label: some text is too small or cut off. Untick fields or choose a bigger size.</b></div>';
-  q('.kv').innerHTML=summary(dc);
+  q('.kv').innerHTML=summary(dc);requestAnimationFrame(()=>fitTitle(q('.warn')));
   const o=q('.opt');
   const ddOpen=!!(o.querySelector('.dd')||{}).open;
   const pick=cfg.order.filter(n=>!t.must.includes(n)),shown=cfg.order.filter(n=>n!==F.qty&&(t.must.includes(n)||cfg.on.includes(n))),q2=cfg.order.includes(F.qty)&&(t.must.includes(F.qty)||cfg.on.includes(F.qty));
@@ -3085,8 +3140,8 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
    +(q2?lineRow(F.qty,'Qty: '+kg((doc.labels[0].f||{})[F.qty]||''),`<span class="no">${num(F.qty)}</span>`):'')
    +shown.map((n,i)=>lineRow(n,n,`<input type="text" inputmode="decimal" class="no pos" data-pos="${i}" value="${num(n)}" aria-label="Line of ${esc(n)}" title="3 = own line, 3.1 / 3.2 = two on line 3" ${lines.flat().length>1?'':'disabled'}>`)).join('')
    +(t.under?`<div class="fixed">${esc(t.who)} always prints under the QR.</div>`:'')
-   +`<div class="r"><button class="save">Save as default</button><button class="reset">Reset</button><span class="tag said"></span></div>`
-   +`<div class="r tsave"><input type="text" class="tnew" maxlength="30" placeholder="Template name" aria-label="Template name"><button class="tadd">Save as template</button>${cfg.tname!==STD?'<button class="tdel">Delete template</button>':''}</div>`
+   +`<div class="r tsave"><input type="text" class="tnew" maxlength="30" placeholder="Template name" aria-label="Template name"></div>`
+   +`<div class="r acts"><button class="save">Set as default</button><button class="tadd">Save as template</button><button class="reset">Reset</button>${!READY[cfg.tname]&&!changed?'<button class="tdel">Delete template</button>':''}<span class="tag said"></span></div>`
    +'</div>';
   
   note='';
@@ -3112,11 +3167,16 @@ function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load
   const say=m=>o.querySelector('.said').textContent=m,keep=v=>{try{localStorage.setItem('lp4t:'+key,JSON.stringify(v));return true}catch(e){say('Could not save');return false}};
   const add=o.querySelector('.tadd'),del=o.querySelector('.tdel');let sure='';
   add.onclick=()=>{const name=o.querySelector('.tnew').value.trim(),list=templates(key),at=list.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
-   if(!name)return say('Type a name first');if(name.toLowerCase()===STD.toLowerCase())return say('Standard is built in. Use another name');
+   if(!name)return say('Type a name first');if(Object.keys(READY).some(n=>n.toLowerCase()===name.toLowerCase()))return say('That name is built in. Use another name');
    if(at>=0&&sure!==name){sure=name;return say('That name exists. Press again to replace it')}
    const item={name,cfg:{...cfg,tname:name}};if(at>=0)list[at]=item;else list.push(item);if(keep(list)){cfg.tname=name;render()}};
   if(del)del.onclick=()=>{if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Press again to delete';return}
    if(keep(templates(key).filter(x=>x.name!==cfg.tname))){cfg={...defaults(t,all)};fitted=false;render()}};
+  const inp=q('.aname'),msgEl=q('.amsg');
+  const named=()=>{q('.asave').disabled=!inp.value.trim();o.querySelector('.tadd').disabled=!o.querySelector('.tnew').value.trim()};
+  inp.oninput=o.querySelector('.tnew').oninput=()=>{msgEl.textContent='';named()};inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim())q('.asave').click()};
+  q('.asave').onclick=()=>{o.querySelector('.tnew').value=inp.value;add.onclick();const m=(o.querySelector('.said')||{}).textContent||'';msgEl.textContent=m;if(!m){inp.value='';q('.asave').disabled=true}};
+  named();
   o.querySelector('.save').onclick=()=>{let m='Saved on this device';try{localStorage.setItem('lp4:'+key,JSON.stringify(cfg))}catch(e){m='Could not save'}o.querySelector('.said').textContent=m};
   o.querySelector('.reset').onclick=()=>{try{localStorage.removeItem('lp4:'+key)}catch(e){}cfg=defaults(t,all);render()};
  }

@@ -65,8 +65,51 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .msg{text-align:center}
 /* order: count table, label sample, buttons, settings */
 #btns .card{display:flex;flex-direction:column}
-#btns .card .kv{order:1;margin-top:14px}#btns .card .sample{order:2}#btns .card .warn{order:3}
-#btns .card .opt{order:4;margin:0 0 4px}#btns .card .two{order:5;margin-top:10px}
+#btns .card .kv{order:1;margin-top:14px}#btns .card .warn{order:2}#btns .card .sample{order:3}
+#btns .card .opt{order:4;margin:0 0 4px}
+#btns .card .sample{position:sticky;top:0;z-index:2}
+.card .warn.err{border:2px solid #f59e0b;background:#fffbeb;color:#7c4a03;border-radius:12px;padding:14px 16px;margin:14px 0 0;line-height:1.6;font-size:14px;text-align:left}
+.card .warn.err:empty{display:none}.card .warn b{display:block;margin-bottom:2px}
+.card .opt .top .turn{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.card .opt .top .un~.turn .bar{display:none}
+.sample .pbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 4px 12px;font-size:13px}
+.sample .pbar label{display:flex;align-items:center;gap:6px;font-weight:600;margin-right:auto;cursor:pointer}
+.sample .pbar input{width:16px;height:16px;margin:0;accent-color:var(--acc)}
+.sample .pbar button{width:auto;margin:0;padding:4px 12px;font-size:13px;font-weight:600;background:#fff;color:var(--acc);border:1px solid var(--acc);border-radius:8px}
+.sample .pbar button:disabled{opacity:.35;cursor:default}
+.sample .pbar button.rot{width:30px;height:30px;padding:0;border-radius:50%;font-size:17px;line-height:1}
+.card .opt .top{gap:6px}
+.card .opt .top select.sz{flex:1 1 0;min-width:0;width:auto}
+.card .opt .top input.w,.card .opt .top input.h{width:58px;flex:none;padding-left:8px;padding-right:4px}
+.card .opt .top select.un{width:auto;flex:none}
+.card .sample .pbar{display:none}
+.card:has(.opt.open) .sample .pbar{display:flex}
+#btns .card .opt:not(.open){display:none}
+.card .opt .more{display:none}.card .opt.open .more{display:block}
+.card .opt .r.top{border-top:0;margin-top:0;padding-top:0;border-bottom:0}.card .opt.open .r.top{border-bottom:1px solid #f1f2f1;padding-bottom:6px}
+.card .opt button.rot{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--acc);background:#e8f1ea;color:var(--acc);font-size:20px;line-height:1}
+.opt .turn input.deg[type=number]{width:72px}
+.card .opt .dd,.card .opt select.sz{border:1.5px solid var(--acc);background:#e8f1ea;color:var(--acc);font-weight:600}
+.opt .dd summary span{color:var(--acc);font-weight:400}.opt .dd .list{background:#fff;color:#111827;font-weight:400;border-radius:0 0 9px 9px}
+.opt select.sz{height:38px;border-radius:10px}.opt .r.top{border-top:1px solid #f1f2f1;border-bottom:0;padding-top:12px;margin-top:8px}
+.opt .line .no,.opt .cols .no{width:46px;flex:none}.opt .line span.no{padding-left:8px;box-sizing:border-box}
+.opt input.pos[type=number]{width:46px;height:32px;text-align:center;padding:0 2px}
+.opt .cols{display:flex;gap:10px}.opt .nm{min-width:0;overflow-wrap:anywhere}.opt .cols .nm{flex:1}
+.opt .bc{width:34px;flex:none;display:flex;justify-content:center}.opt .zc{width:96px;flex:none}
+.opt .line .bc input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:18px;height:18px;border-radius:4px;background:none;accent-color:var(--acc)}
+.opt .line .bc input[type=checkbox]::after{content:none}
+.opt .top{flex-wrap:wrap}.opt .bar{color:#c7ccd1;margin:0 2px}.opt .top input[type=number]{width:62px}
+.opt .fixed{font-size:13px;color:#6b7280;padding:8px 0}
+.opt .dd{border:1px solid var(--line);border-radius:10px;background:#fff}
+.opt .dd summary{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;cursor:pointer;list-style:none}
+.opt .dd summary::-webkit-details-marker{display:none}
+.opt .dd summary span{color:#6b7280}.opt .dd summary span::after{content:" \25BE"}
+.opt .dd .list{max-height:220px;overflow:auto;border-top:1px solid var(--line);padding:4px 10px}
+.opt .dd .it{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}.opt .dd .it[hidden]{display:none}
+.opt .dd input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:18px;height:18px;border-radius:4px;background:none;accent-color:var(--acc)}
+.opt .dd input[type=checkbox]::after{content:none}
+.opt .dd .find{width:100%;box-sizing:border-box;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;margin:4px 0}
+.opt .ttl{font-size:13px;color:#6b7280;padding:10px 0 2px}.opt .r .no{width:18px;color:#6b7280}.opt .r .nm{flex:1}#btns .card .two{order:5;margin-top:10px}
 </style></head><body><div class="wrap">
 <h1>Label Printer v4.0</h1>
 <div id="info" class="card">Waiting for data from Power Apps…</div>
@@ -2802,7 +2845,7 @@ function norm(d){if(!d||d==='bad')return null;
  return docs.length?docs:null}
 const PT=2.835,PX=600/25.4,FONT='"Segoe UI",system-ui,Arial,sans-serif';
 // line styles: n=normal, b=bold, s=small, B=big bold. Default: first line bold, rest normal.
-const LH=1.25,K={n:1,b:1,s:0.6,B:2};
+const LH=1.25,K={n:1,b:1,s:0.6,B:2,C:2};
 function sty(L){return L.l.map((_,i)=>{const v=L.s&&L.s[i];return K[v]?v:(L.s?'n':(i===0?'b':'n'))})}
 function setFont(c,v,pt){c.font=(v==='b'||v==='B'?'600 ':'300 ')+(pt/PT*PX)+'px '+FONT}
 function width(c,t,v,pt){setFont(c,v,pt);return c.measureText(t).width/PX}
@@ -2813,32 +2856,41 @@ function wrapOne(c,t,k,f,bw){const fits=x=>width(c,x,k,f)<=bw,out=[];if(fits(t))
   if(line)out.push(line)});
  return out}
 // each value from the app gets its own size: only the one that needs the room gets smaller, the code last
-function lay(c,L,bw,bh){const st=sty(L),tot=st.reduce((p,v)=>p+K[v]*LH,0)||1;
- const base=Math.min(9*(L.k||1),Math.floor(bh*PT/tot*4)/4),size=st.map(v=>v==='B'?base*K[v]:Math.min(7*(L.k||1),base*K[v]));
+// everything follows the label size: 50 x 25 mm is 1, a bigger label scales up, a smaller one down
+// a tall shape (also a label turned 90 or 270) stacks the QR above the text
+const tall=L=>L.h>L.w*1.1;
+const grow=L=>tall(L)?Math.min(L.w/25,L.h/50):Math.min(L.w/50,L.h/25);
+// size is kept in mm; shown and typed in the chosen unit
+const UNIT={mm:1,cm:10,in:25.4},WMIN=20,HMIN=10,MMAX=200;
+const angle=v=>((Math.round(+v)||0)%360+360)%360;
+const inU=(mm,u)=>+(mm/(UNIT[u]||1)).toFixed(u==='in'?2:1);
+const clampMm=(v,lo,d)=>v>0?Math.min(MMAX,Math.max(lo,Math.round(v*10)/10)):d;
+function lay(c,L,bw,bh){const st=sty(L),m=st.map((_,i)=>(L.m&&L.m[i])||1),tot=st.reduce((p,v,i)=>p+K[v]*m[i]*LH,0)||1;
+ const S=grow(L),base=Math.min(9*(L.k||1)*S,Math.floor(bh*PT/tot*4)/4),size=st.map((v,i)=>K[v]===2?base*K[v]*m[i]:Math.min(7*(L.k||1)*S,base*K[v])*m[i]);
  const rows=i=>i===L.qi?[L.l[i]]:wrapOne(c,L.l[i],st[i],size[i],bw),tall=i=>rows(i).length*size[i]/PT*LH;
  while(L.l.reduce((p,_,i)=>p+tall(i),0)>bh+0.01){
-  let can=size.map((_,i)=>i).filter(i=>size[i]>4&&st[i]!=='B');if(!can.length)can=size.map((_,i)=>i).filter(i=>size[i]>4);
+  let can=size.map((_,i)=>i).filter(i=>size[i]>4*Math.min(1,S)&&K[st[i]]!==2);if(!can.length)can=size.map((_,i)=>i).filter(i=>size[i]>4*Math.min(1,S));
   if(!can.length)break;size[can.reduce((m,i)=>tall(i)>tall(m)?i:m)]-=0.25}
- return L.l.flatMap((_,i)=>rows(i).map(t=>({t,k:st[i],f:size[i],mark:i===L.qi,pre:L.pre,mq:L.mq})))}
-function fitFs(c,L,bw,bh){const tot=sty(L).reduce((p,v)=>p+K[v]*LH,0)||1;let f=Math.min(9*(L.k||1),Math.floor(bh*PT/tot*4)/4);
+ return L.l.flatMap((_,i)=>rows(i).map(t=>({t,k:st[i],f:size[i],mark:i===L.qi,pre:L.pre,mq:L.mq,mk:L.mk||'b'})))}
+function fitFs(c,L,bw,bh){const tot=sty(L).reduce((p,v)=>p+K[v]*LH,0)||1;let f=Math.min(9*(L.k||1)*grow(L),Math.floor(bh*PT/tot*4)/4);
  return f}
-function boxes(L){const m=1.5,W=L.w,H=L.h,g=1.5,fh=L.ft?3+2.6*(L.ft.split('\n').length-1):0;
+function boxes(L){const S=grow(L),m=1.5*S,W=L.w,H=L.h,g=1.5*S,fh=L.ft?(3+2.6*(L.ft.split('\n').length-1))*S:0;
  if(L.qr==='none'||!L.q)return{t:[m,m,W-2*m,H-2*m-fh,'left'],f:L.ft?[m,H-m,W-2*m]:null};
- if(L.qr==='top'){const s=Math.min(W-2*m,H*0.5);return{q:[(W-s)/2,m,s],f:L.ft?[(W-s)/2,m+s+2.6,s]:null,t:[m,m+s+g+fh,W-2*m,H-s-2*m-g-fh,'center']}}
+ if(L.qr==='top'||tall(L)){const s=Math.min(W-2*m,H*0.5);return{q:[(W-s)/2,m,s],f:L.ft?[(W-s)/2,m+s+2.6*S,s]:null,t:[m,m+s+g+fh,W-2*m,H-s-2*m-g-fh,'center']}}
  const s=Math.min(H-2*m-fh,W*0.42);const qy=(H-s-fh)/2;
- return{q:[m,qy,s],f:L.ft?[m,qy+s+2.6,s]:null,t:[m+s+g,m,W-s-2*m-g,H-2*m,'left']}}
+ return{q:[m,qy,s],f:L.ft?[m,qy+s+2.6*S,s]:null,t:[m+s+g,m,W-s-2*m-g,H-2*m,'left']}}
 // Text of one label as a 600 dpi picture. Preview and PDF both use it, so they look the same.
 function textCanvas(L,fs){const cv=document.createElement('canvas');cv.width=Math.round(L.w*PX);cv.height=Math.round(L.h*PX);
  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#000';
  const b=boxes(L);
- if(b.f){const fl=L.ft.split('\n');let f=4.5;while(f>3&&fl.some(t=>width(c,t,'n',f)>b.f[2]+2))f-=0.25;setFont(c,'n',f);c.textAlign='center';fl.forEach((t,i)=>c.fillText(t,(b.f[0]+b.f[2]/2)*PX,(b.f[1]+2.1*i)*PX))}
+ if(b.f){const fl=L.ft.split('\n');const S=grow(L);let f=4.5*S;while(f>3*Math.min(1,S)&&fl.some(t=>width(c,t,'n',f)>b.f[2]+2))f-=0.25;setFont(c,'n',f);c.textAlign='center';fl.forEach((t,i)=>c.fillText(t,(b.f[0]+b.f[2]/2)*PX,(b.f[1]+2.1*S*i)*PX))}
  const [x,y,bw,bh,align]=b.t,lines=lay(c,L,bw,bh),tot=lines.reduce((p,v)=>p+v.f/PT*LH,0);let yy=y+Math.max(0,(bh-tot)/2);
  c.textAlign=align==='center'?'center':'left';
- lines.forEach(v=>{if(v.mark){const pad=0,hh=v.f/PT*LH;let f=v.f,pw=v.pre?width(c,v.pre,v.k,f):0,qw=width(c,v.mq,'b',f);
+ lines.forEach(v=>{if(v.mark){const pad=0,hh=v.f/PT*LH;let f=v.f,pw=v.pre?width(c,v.pre,v.k,f):0,qw=width(c,v.mq,v.mk,f);
   const all=pw+qw+2*pad;if(all>bw){const r=(bw-2*pad)/(pw+qw);f*=r;pw*=r;qw*=r}
   const x0=align==='center'?x+bw/2-(pw+qw+2*pad)/2:x,base=(yy+f/PT*0.95)*PX;c.textAlign='left';
   if(v.pre){setFont(c,v.k,f);c.fillText(v.pre,x0*PX,base)}
-  setFont(c,'b',f);c.fillText(v.mq,(x0+pw+pad)*PX,base);
+  setFont(c,v.mk,f);c.fillText(v.mq,(x0+pw+pad)*PX,base);
   c.fillStyle='#000';c.textAlign=align==='center'?'center':'left';yy+=hh;return}
   let f=v.f;const w=width(c,v.t,v.k,f);if(w>bw)f*=bw/w;setFont(c,v.k,f);c.fillText(v.t,(align==='center'?x+bw/2:x)*PX,(yy+f/PT*0.95)*PX,bw*PX);yy+=v.f/PT*LH});
  return cv}
@@ -2847,17 +2899,36 @@ function qrCells(text,x,y,size,rect){if(!text)return;const q=qrcode(0,'M');q.add
    rect(x+(c+2)*m,y+(r+2)*m,(e-c+1)*m+0.01,m+0.01);c=e+1}else c++}}}
 function docFs(dc){const c=document.createElement('canvas').getContext('2d');
  return Math.min(...dc.labels.map(L=>{const t=boxes(L).t;return fitFs(c,L,t[2],t[3])}))}
-function preview(L,fs){const cv=textCanvas(L,fs),c=cv.getContext('2d'),b=boxes(L);c.fillStyle='#000';
- if(b.q)qrCells(L.q,...b.q,(x,y,w,h)=>c.fillRect(x*PX,y*PX,w*PX,h*PX));
- cv.style.width=L.w*1.5+'mm';cv.style.maxWidth='100%';
+function upright(L,fs){const cv=textCanvas(L,fs),c=cv.getContext('2d'),b=boxes(L);c.fillStyle='#000';
+ if(b.q)qrCells(L.q,...b.q,(x,y,w,h)=>c.fillRect(x*PX,y*PX,w*PX,h*PX));return cv}
+// held = the label as it is read (90 and 270 swap width and height); turned = that picture on the label page.
+// Auto adjust on: everything is laid out to fill the label. Off: the 50 x 25 layout is kept, only made smaller
+// if it does not fit, and placed bottom right, so the spare space is on the top and left.
+const sheetOf=(w,h)=>{const cv=document.createElement('canvas');cv.width=Math.round(w*PX);cv.height=Math.round(h*PX);
+ const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);return cv};
+const sideways=L=>(L.rot||0)%180===90;
+function held(L,fs){const W=sideways(L)?L.h:L.w,H=sideways(L)?L.w:L.h;
+ if(L.fit!==false)return upright({...L,rot:0,w:W,h:H},fs);
+ const k=Math.min(1,W/50,H/25),inner=upright({...L,rot:0,w:50*k,h:25*k},fs),cv=sheetOf(W,H);
+ cv.getContext('2d').drawImage(inner,cv.width-inner.width,cv.height-inner.height);return cv}
+function turned(L,fs){const t=(L.rot||0)*Math.PI/180,C=Math.abs(Math.cos(t)),S=Math.abs(Math.sin(t)),
+  right=(L.rot||0)%90===0,auto=L.fit!==false,a=auto?(sideways(L)?L.h:L.w):50,b=auto?(sideways(L)?L.w:L.h):25,
+  k=Math.min(auto?Infinity:1,L.w/(a*C+b*S),L.h/(a*S+b*C));
+ const inner=right?held(L,fs):upright({...L,rot:0,w:a*k,h:b*k},fs),cv=sheetOf(L.w,L.h),c=cv.getContext('2d');
+ const x=right||auto?cv.width/2:cv.width-(a*C+b*S)*k*PX/2,y=right||auto?cv.height/2:cv.height-(a*S+b*C)*k*PX/2;
+ c.translate(x,y);c.rotate(t);c.drawImage(inner,-inner.width/2,-inner.height/2);return cv}
+function preview(L,fs){const side=sideways(L),v=side?{...L,w:L.h,h:L.w}:L,
+  cv=side?held(L,fs):(L.rot||L.fit===false?turned(L,fs):upright(L,fs));
+ cv.style.width=v.w*1.5+'mm';cv.style.maxWidth='100%';
  const g=document.createElement('div');g.className='dim';
  const tag=(cls,t)=>{const d=document.createElement('div');d.className=cls;d.textContent=t;return d};
- g.append(cv,tag('dh',L.h+' mm'),tag('dw',L.w+' mm'));return g}
+ const u=L.u||'mm';g.append(cv,tag('dh','H '+inU(v.h,u)+' '+u),tag('dw','W '+inU(v.w,u)+' '+u));return g}
 const MAX=100;
 function makePdf(dc){if(dc.labels.length>MAX)throw new Error('Maximum is '+MAX+' labels');
  const {jsPDF}=window.jspdf;const ori=L=>L.w>=L.h?'landscape':'portrait';const f=dc.labels[0],fs=docFs(dc);
  const doc=new jsPDF({orientation:ori(f),unit:'mm',format:[f.w,f.h]});
- dc.labels.forEach((L,i)=>{if(i)doc.addPage([L.w,L.h],ori(L));doc.addImage(textCanvas(L,fs),'PNG',0,0,L.w,L.h,undefined,'FAST');
+ dc.labels.forEach((L,i)=>{if(i)doc.addPage([L.w,L.h],ori(L));
+  if(L.rot||L.fit===false){doc.addImage(turned(L,fs),'PNG',0,0,L.w,L.h,undefined,'FAST');return}doc.addImage(textCanvas(L,fs),'PNG',0,0,L.w,L.h,undefined,'FAST');
   const b=boxes(L);doc.setFillColor(0,0,0);if(b.q)qrCells(L.q,...b.q,(x,y,w,h)=>doc.rect(x,y,w,h,'F'))});
  return Object.assign(new File([doc.output('blob')],dc.name+'.pdf',{type:'application/pdf'}),{labels:dc.labels.length})}
 // "Labels Generated: <list>"; the list name comes from what the app sent
@@ -2867,13 +2938,13 @@ function msg(t){$('m').textContent=t}
 function safe(fn){try{return fn()}catch(e){msg('Error: '+e.message);return null}}
 function row(k,v){return v===''||v==null?'':`<tr><td>${k}</td><td><b>${esc(v)}</b></td></tr>`}
 // ---- Templates: what each type must print, what is ticked at first, what is offered ----
-const F={item:'Item code',ft:'Type - Form',qty:'Qty',rc:'Received',sn:'Season',hv:'Harvest'};
-const SRC={who:'Received (SRC)',must:[F.qty,F.rc],on:[F.item,F.ft],opt:[F.sn,F.hv]};
-const RND={who:'Received (RnD)',must:[F.qty,F.rc],on:[F.item,F.ft],opt:[],safe:true};
+const F={ft:'Type - Form',qty:'Qty',rc:'Received',sn:'Season',hv:'Harvest'};
+const SRC={who:'Received (SRC)',must:[F.qty,F.rc],on:[F.ft],opt:[F.sn,F.hv]};
+const RND={who:'Received (RnD)',must:[F.qty,F.rc],on:[F.ft],opt:[],safe:true};
 const TPL={SRC_Sample:{title:'SRC Sample Labels',...SRC},SRC_Stock:{title:'SRC Stock Labels',...SRC},
  RnD_Sample:{title:'RnD Sample Labels',...RND},RnD_Stock:{title:'RnD Stock Labels',...RND}};
 const PREFIX={[F.sn]:'Season ',[F.hv]:'Harvest '};
-const BASE=[F.item,F.ft,F.qty,F.sn,F.hv];
+const BASE=[F.ft,F.qty,F.sn,F.hv];
 const blank=v=>v==null||String(v).trim()===''||v==='—'||v==='Not Available';
 const today=()=>{const d=new Date(),m='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
  return String(d.getDate()).padStart(2,'0')+'-'+m[d.getMonth()]+'-'+String(d.getFullYear()).slice(2)};
@@ -2890,18 +2961,22 @@ function rulesOf(d){const key=String(d.tpl||d.title),b=Object.prototype.hasOwnPr
 function fieldsOf(t){const listed=[...t.on,...t.must,...t.known];
  const all=[...new Set([...(t.order||[...t.on,...t.must]),...t.sent])];
  return all.filter(n=>n!==t.under&&(t.must.includes(n)||t.sent.includes(n))&&(!t.safe||listed.includes(n)))}
-function defaults(t,all){return{w:50,h:25,size:1,order:all.slice(),on:all.filter(n=>t.must.includes(n)||t.on.includes(n)),rc:true}}
+function defaults(t,all){return{fit:true,rot:0,unit:'mm',w:50,h:25,size:1,order:all.slice(),on:all.filter(n=>t.must.includes(n)||t.on.includes(n)),rc:true}}
 const num=(v,lo,hi,d)=>{v=+v;return v>=lo&&v<=hi?v:d};
 function load(key,t,all){const d=defaults(t,all);let v=null;try{v=JSON.parse(localStorage.getItem('lp4:'+key))}catch(e){}
  if(!v)return d;const order=(v.order||[]).filter(n=>all.includes(n));all.forEach(n=>{if(!order.includes(n))order.push(n)});
- return{w:num(v.w,25,100,50),h:num(v.h,15,100,25),size:num(v.size,0.7,1.3,1),order,on:order.filter(n=>(v.on||[]).includes(n)||t.must.includes(n))}}
+ return{fit:v.fit!==false,rot:angle(v.rot),unit:UNIT[v.unit]?v.unit:'mm',w:num(v.w,WMIN,MMAX,50),h:num(v.h,HMIN,MMAX,25),size:num(v.size,0.7,1.3,1),order,on:order.filter(n=>(v.on||[]).includes(n)||t.must.includes(n)),st:v.st||{}}}
+const kg=v=>/^\s*\d+(\.\d+)?\s*$/.test(String(v))?String(v).trim()+' kg':String(v);
+// per line: Bold on/off and Small / Regular / Large. The code's "Large" is its usual size.
+const CODE='#code',ZOOM={S:0.8,R:1,L:1.25},CZOOM={S:0.65,R:0.8,L:1};
+const look=(cfg,n)=>({b:n===CODE||n===F.qty,z:n===CODE?'L':'R',...((cfg.st||{})[n])});
 function build(t,doc,cfg){const date=doc.date||today();
  return{view:t.safe?'rnd':'src',name:(t.title+' '+date).replace(/[\\/:*?"<>|#%&]+/g,'_'),
   labels:doc.labels.map(L=>{const f=L.f||{},code=String(L.code||L.q||'');
    const shown=cfg.order.filter(n=>cfg.on.includes(n)&&!blank(f[n])),has=shown.includes(F.qty);
-   const val=n=>(PREFIX[n]||'')+f[n],mq=has?val(F.qty):'',item=has&&shown.includes(F.item)?val(F.item)+' | ':'';
-   const l=[code].concat(has?[item+mq]:[],shown.filter(n=>!has||(n!==F.qty&&n!==F.item)).map(val));
-   return{q:String(L.q||code),code,l,qi:has?1:-1,mq,pre:item,s:l.map((_,i)=>i?'n':'B'),ft:!t.under||blank(f[t.under])?'':t.who+'\n'+f[t.under],w:cfg.w,h:cfg.h,qr:'left',k:cfg.size}})}}
+   const val=n=>(PREFIX[n]||'')+f[n],mq=has?kg(val(F.qty)):'';
+   const rest=shown.filter(n=>!has||n!==F.qty),l=[code].concat(has?['Qty: '+mq]:[],rest.map(val)),keys=[CODE].concat(has?[F.qty]:[],rest),lk=keys.map(n=>look(cfg,n));
+   return{q:String(L.q||code),code,l,qi:has?1:-1,mq,pre:has?'Qty: ':'',s:keys.map((n,i)=>n===CODE?(lk[i].b?'B':'C'):(n!==F.qty&&lk[i].b?'b':'n')),m:keys.map((n,i)=>(n===CODE?CZOOM:ZOOM)[lk[i].z]||1),mk:look(cfg,F.qty).b?'b':'n',ft:!t.under||blank(f[t.under])?'':t.who+'\n'+f[t.under],w:cfg.w,h:cfg.h,u:cfg.unit,rot:cfg.rot,fit:cfg.fit!==false,qr:'left',k:1}})}}
 function summary(dc){const f=dc.labels[0],z=dc.labels[dc.labels.length-1],code=L=>esc(L.code||L.l[0]||L.q);
  return '<tr><th>Label Count</th><th>First Label Code</th><th>Last Label Code</th></tr><tr><td>'+dc.labels.length+'</td><td>'+code(f)+'</td><td>'+code(z)+'</td></tr>'}
 function openPdf(get){const w=window.open('','_blank');if(w)w.document.write('<title>Labels</title><p style="font-family:sans-serif">Preparing labels...</p>');
@@ -2912,44 +2987,83 @@ function downloadButton(get){const g=document.createElement('div');g.className='
  const add=(text,cls,act)=>{const b=document.createElement('button');b.textContent=text;b.className=cls;
   b.onclick=()=>{const x=safe(()=>makePdf(get()));if(x)act(x)};g.appendChild(b)};
  add('\u2197 Open Label PDF','',null);g.firstChild.onclick=()=>openPdf(get);add('\u2b07 Download Label PDF','sec',download);return g}
+document.addEventListener('click',e=>{document.querySelectorAll('.dd[open]').forEach(d=>{if(e.target.isConnected&&!d.contains(e.target))d.open=false})});
 function templateCard(key,doc){const t=rulesOf(doc),all=fieldsOf(t);let cfg=load(key,t,all),dc;
  const el=document.createElement('div');el.className='card';
- el.innerHTML=`<div class="head"><div class="dn">${esc(t.title)} | ${esc(doc.date||today())}</div><button class="gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button></div><div class="sample"></div><div class="opt" hidden></div>
+ el.innerHTML=`<div class="head"><div class="dn">${esc(t.title)} | ${esc(doc.date||today())}</div><button class="gear" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button></div><div class="sample"></div><div class="opt"></div>
   <div class="warn err"></div><table class="kv"></table>`;
  const q=c=>el.querySelector(c);
- function render(){dc=build(t,doc,cfg);
-  q('.sample').replaceChildren(preview(dc.labels[0],docFs(dc)));
+ const past=[],next=[];let last=null;
+ function render(){const now=JSON.stringify(cfg);if(last!==null&&last!==now){past.push(last);next.length=0}last=now;dc=build(t,doc,cfg);
+  const bar=document.createElement('div');bar.className='pbar';
+  bar.innerHTML=`<label><input type="checkbox" class="fit" ${cfg.fit!==false?'checked':''}> Auto adjust</label><button class="def">Default</button><button class="rot" title="Turn 90° clockwise" aria-label="Turn 90 degrees clockwise">↻</button><button class="undo" ${past.length?'':'disabled'}>Undo</button><button class="redo" ${next.length?'':'disabled'}>Redo</button>`;
+    q('.sample').replaceChildren(bar,preview(dc.labels[0],docFs(dc)));
+  bar.querySelector('.fit').onchange=e=>{cfg.fit=e.target.checked;render()};
+  // Default: size, angle and auto adjust back to the start. Columns are left as picked
+  bar.querySelector('.rot').onclick=()=>{cfg.rot=(Math.floor(cfg.rot/90)*90+90)%360;render()};
+  bar.querySelector('.def').onclick=()=>{cfg={...cfg,w:50,h:25,unit:'mm',custom:false,rot:0,fit:true};render()};
+  bar.querySelector('.undo').onclick=()=>{if(!past.length)return;next.push(last);last=past.pop();cfg=JSON.parse(last);render()};
+  bar.querySelector('.redo').onclick=()=>{if(!next.length)return;past.push(last);last=next.pop();cfg=JSON.parse(last);render()};
   const need=[...t.must,...(t.under?[t.under]:[])];
-  const miss=doc.labels.filter(L=>need.some(n=>blank((L.f||{})[n]))).map(L=>L.code||L.q);
-  q('.warn').textContent=miss.length?need.join(' or ')+' missing: '+miss.join(', '):'';
+  const gaps=need.map(n=>[n,doc.labels.filter(L=>blank((L.f||{})[n])).map(L=>L.code||L.q)]).filter(g=>g[1].length);
+  q('.warn').innerHTML=gaps.length?'<b>⚠ Below labels may have incomplete data (missing from '+esc(doc.source||t.title.replace(/ Labels?$/i,''))+')</b>'+gaps.map(([n,c])=>`<div>${esc(n)} is missing: ${c.slice(0,15).map(esc).join(', ')}${c.length>15?' and '+(c.length-15)+' more':''}</div>`).join(''):'';
   q('.kv').innerHTML=summary(dc);
   const o=q('.opt');
-  o.innerHTML=`<div class="r">Size <input type="number" class="w" min="25" max="100" value="${cfg.w}"> × <input type="number" class="h" min="15" max="100" value="${cfg.h}"> mm</div>
-   <div class="r">Text <select class="ts"><option value="0.85">Small</option><option value="1">Normal</option><option value="1.15">Large</option></select></div>`
-   +cfg.order.map((n,i)=>`<div class="r"><input type="checkbox" id="${key}${i}" data-n="${esc(n)}" ${cfg.on.includes(n)?'checked':''} ${t.must.includes(n)?'disabled':''}>
-    <label for="${key}${i}">${esc(n)} ${t.must.includes(n)?'<span class="tag">always</span>':''}</label>
-    <button data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move down" ${i<cfg.order.length-1?'':'disabled'}>↓</button></div>`).join('')
-   +(t.under?`<div class="r"><input type="checkbox" checked disabled><label>${esc(t.who)}, under the QR <span class="tag">always</span></label></div>`:'')
-   +`<div class="r"><button class="save">Save as default</button><button class="reset">Reset</button><span class="tag said"></span></div>`;
-  o.querySelector('.ts').value=String(cfg.size);
-  o.querySelector('.w').onchange=e=>{cfg.w=num(e.target.value,25,100,cfg.w);render()};
-  o.querySelector('.h').onchange=e=>{cfg.h=num(e.target.value,15,100,cfg.h);render()};
-  o.querySelector('.ts').onchange=e=>{cfg.size=+e.target.value;render()};
+  const ddOpen=!!(o.querySelector('.dd')||{}).open;
+  const pick=cfg.order.filter(n=>!t.must.includes(n)),shown=cfg.order.filter(n=>n!==F.qty&&(t.must.includes(n)||cfg.on.includes(n))),q2=cfg.order.includes(F.qty)&&(t.must.includes(F.qty)||cfg.on.includes(F.qty));
+  const picked=pick.filter(n=>cfg.on.includes(n)).length;
+  const first=q2?3:2;
+  const lineRow=(key,label,no)=>{const v=look(cfg,key);return `<div class="r line">${no}<span class="nm">${esc(label)}</span><span class="bc"><input type="checkbox" data-bold="${esc(key)}" aria-label="Bold ${esc(label)}" ${v.b?'checked':''}></span><select class="zc" data-size="${esc(key)}" aria-label="Text size of ${esc(label)}">${[['S','Small'],['R','Regular'],['L','Large']].map(([k,x])=>`<option value="${k}" ${v.z===k?'selected':''}>${x}</option>`).join('')}</select></div>`};
+  const custom=!!cfg.custom||cfg.w!==50||cfg.h!==25;
+  o.innerHTML=''
+   +`<div class="r top">Size <select class="sz"><option value="d">W 50 × H 25 mm (default)</option><option value="c">Custom</option></select>${custom?` W <input type="number" class="w" step="any" value="${inU(cfg.w,cfg.unit)}" aria-label="Width"> × H <input type="number" class="h" step="any" value="${inU(cfg.h,cfg.unit)}" aria-label="Height"> <select class="un" aria-label="Unit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">inch</option></select>`:''}</div>`
+   +'<div class="more">'
+   +`<div class="r ang">Angle <input type="number" class="deg" step="1" value="${cfg.rot}" aria-label="Angle in degrees"> °</div>`
+   +(pick.length?`<details class="dd"${ddOpen?' open':''}><summary>Add columns <span>${picked} selected</span></summary><div class="list">`
+     +(pick.length>8?`<input type="search" class="find" placeholder="Search columns" aria-label="Search columns">`:'')
+     +pick.map(n=>`<label class="it"><input type="checkbox" data-n="${esc(n)}" ${cfg.on.includes(n)?'checked':''}> ${esc(n)}</label>`).join('')+`</div></details>`:'')
+   +`<div class="ttl cols"><span class="no">No.</span><span class="nm">On the label</span><span class="bc">Bold</span><span class="zc">Text</span></div>`
+   +lineRow(CODE,'Code','<span class="no">1</span>')
+   +(q2?lineRow(F.qty,'Qty: '+kg((doc.labels[0].f||{})[F.qty]||''),'<span class="no">2</span>'):'')
+   +shown.map((n,i)=>lineRow(n,n,`<input type="number" class="no pos" data-pos="${i}" min="${first}" max="${first+shown.length-1}" value="${first+i}" aria-label="Position of ${esc(n)}" ${shown.length>1?'':'disabled'}>`)).join('')
+   +(t.under?`<div class="fixed">${esc(t.who)} always prints under the QR.</div>`:'')
+   +`<div class="r"><button class="save">Save as default</button><button class="reset">Reset</button><span class="tag said"></span></div>`
+   +'</div>';
+  
+  o.querySelector('.deg').onchange=e=>{cfg.rot=angle(e.target.value);render()};
+  const find=o.querySelector('.find');
+  if(find)find.oninput=()=>{const v=find.value.toLowerCase();o.querySelectorAll('.it').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(v))};
+  const sz=o.querySelector('.sz');sz.value=custom?'c':'d';
+  sz.onchange=()=>{if(sz.value==='c')cfg.custom=true;else{cfg.custom=false;cfg.w=50;cfg.h=25;cfg.rot=0;cfg.fit=true}render()};
+  if(custom){const un=o.querySelector('.un');un.value=cfg.unit;un.onchange=()=>{cfg.custom=true;cfg.unit=un.value;render()};
+   const take=(cls,key,lo)=>o.querySelector(cls).onchange=e=>{cfg.custom=true;cfg[key]=clampMm(+e.target.value*UNIT[cfg.unit],lo,cfg[key]);render()};
+   take('.w','w',WMIN);take('.h','h',HMIN)}
   o.querySelectorAll('[data-n]').forEach(c=>c.onchange=()=>{const n=c.dataset.n;cfg.on=c.checked?[...cfg.on,n]:cfg.on.filter(x=>x!==n);render()});
-  const move=(i,j)=>{[cfg.order[i],cfg.order[j]]=[cfg.order[j],cfg.order[i]];render()};
-  o.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>move(+x.dataset.up,+x.dataset.up-1));
-  o.querySelectorAll('[data-dn]').forEach(x=>x.onclick=()=>move(+x.dataset.dn,+x.dataset.dn+1));
+  // type a new number: that line moves there, the ones in between shift by one, the rest stay
+  o.querySelectorAll('[data-pos]').forEach(x=>x.onchange=()=>{const from=+x.dataset.pos,to=Math.min(shown.length-1,Math.max(0,Math.round(+x.value||0)-first));
+   const next=shown.slice();next.splice(to,0,...next.splice(from,1));
+   const slots=shown.map(n=>cfg.order.indexOf(n)).sort((p,r)=>p-r);slots.forEach((at,i)=>cfg.order[at]=next[i]);render()});
+  const set=(key,p)=>{cfg.st={...cfg.st,[key]:{...look(cfg,key),...p}};render()};
+  o.querySelectorAll('[data-bold]').forEach(x=>x.onchange=()=>set(x.dataset.bold,{b:x.checked}));
+  o.querySelectorAll('[data-size]').forEach(x=>x.onchange=()=>set(x.dataset.size,{z:x.value}));
   o.querySelector('.save').onclick=()=>{let m='Saved on this device';try{localStorage.setItem('lp4:'+key,JSON.stringify(cfg))}catch(e){m='Could not save'}o.querySelector('.said').textContent=m};
   o.querySelector('.reset').onclick=()=>{try{localStorage.removeItem('lp4:'+key)}catch(e){}cfg=defaults(t,all);render()};
  }
  render();el.append(downloadButton(()=>dc));
- q('.gear').onclick=()=>{const o=q('.opt');o.hidden=!o.hidden;q('.gear').setAttribute('aria-expanded',String(!o.hidden))};return{el,get:()=>dc}}
+ q('.gear').onclick=()=>{const o=q('.opt');const on=o.classList.toggle('open');q('.gear').setAttribute('aria-expanded',String(on))};return{el,get:()=>dc}}
 // data without a template name: print exactly what was sent
 function plainCard(dc){const el=document.createElement('div');el.className='card';const f=dc.labels[0];
  el.innerHTML=`<div class="dn">${esc(dc.name)}</div><div class="sample"></div>
   <table class="kv">${summary(dc)}</table>`;
  el.querySelector('.sample').appendChild(preview(f,docFs(dc)));el.append(downloadButton(()=>dc));return{el,get:()=>dc}}
-function show(){const raw=readData();msg('');$('btns').innerHTML='';$('info').innerHTML='';$('info').hidden=false;
+const NEVER=n=>/^\s*item\s*code\s*$/i.test(String(n));
+function scrub(raw){if(!raw||raw==='bad')return raw;
+ for(const d of (Array.isArray(raw.docs)?raw.docs:[raw])){if(!d)continue;
+  for(const k of ['must','on','order'])if(Array.isArray(d[k])&&d[k].some(NEVER)){d[k]=d[k].filter(n=>!NEVER(n));if(!d[k].length)delete d[k]}
+  if(d.under!=null&&NEVER(d.under))d.under='';
+  for(const L of (Array.isArray(d.labels)?d.labels:[]))for(const n of Object.keys((L&&L.f)||{}))if(NEVER(n))delete L.f[n]}
+ return raw}
+function show(){const raw=scrub(readData());msg('');$('btns').innerHTML='';$('info').innerHTML='';$('info').hidden=false;
  if(!raw){$('info').innerHTML='No data. Open this page from <b>Power Apps → Print</b>.';return}
  const bad=()=>{$('info').innerHTML='<span class="err">Data in link is not readable. Go back to Power Apps and tap Print again.</span>'};
  if(raw==='bad')return bad();
